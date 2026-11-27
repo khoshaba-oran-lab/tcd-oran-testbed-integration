@@ -1,0 +1,15 @@
+scope,analytical_status,historical_repository_reference,limitation
+BASE-05,PASS_REPORTED,docs/architecture/TB3-BASE-05-ARCHITECTURE.md,Historical configuration; no fresh runtime
+Sandy Bridge portability,PASS_REPORTED,docs/architecture/TB3-BASE-05-ARCHITECTURE.md,Private image availability not checked
+5G PDU and user plane,PASS_REPORTED,docs/architecture/TB3-BASE-05-ARCHITECTURE.md,Primary logs not independently checked
+R03 E2SM-RC / PRB,ACTUATION_GATE=PASS_REPORTED,docs/11r-runtime-prb-actuation-handoff.md,KPM disabled; R3 losses
+KPM,NOT_QUALIFIED_IN_R03,docs/11r-runtime-prb-actuation-handoff.md,Separate validation needed
+Native dl_bo,PASS_REPORTED,docs/11r-runtime-prb-actuation-handoff.md,DRB1 semantics not established
+T1 SISO,VALIDATED_ON_TRUE_R04_HOLDOUT_REPORTED,docs/12-t1-13to26-identification-closeout.md,Local transition only; no raw reanalysis
+T2 R04,NOT_ESTABLISHED,datasets/records/DS-20261013-001-prompt12-t2-26to39-r04/dataset-metadata-v1.0.0.json,Raw retention only
+R6-G lifecycle,CLOSED_PASS_REPORTED,sci-oran/ansible/lifecycle/docs/r6-g-canonical-lifecycle-closure.md,Primary logs unresolved
+R6-A day stop,PASS_REPORTED,sci-oran/ansible/lifecycle/docs/r6-a-validated-tb3-day-stop.md,Reported Ansible results
+R6-H preflight,CLOSED_PASS_REPORTED,sci-oran/ansible/lifecycle/docs/r6-h-canonical-experiment-preflight-closure.md,No fresh live admission
+R6-J variable contract,PASS_REPORTED,sci-oran/ansible/lifecycle/docs/r6-j-lifecycle-variable-contract-completion.md,Source repair only
+DRB1 / PI / MIMO / MPC,NOT_ADJUDICATED_IN_III2,,Later evidence required
+Overall independent deployment qualification,PENDING,,III.3 and III.4 pending
