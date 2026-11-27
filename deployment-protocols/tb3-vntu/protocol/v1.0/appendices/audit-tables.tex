@@ -1,0 +1,33 @@
+\subsection{Collection archive register}
+\textbf{III.1-A}: TB3\_REPOSITORY\_COLLECTION=PASS; 119 repository documents. historical documentation only.
+\begin{lstlisting}
+TB3_DEPLOYMENT_REPOSITORY_20261127T155415Z.zip
+SHA256=c1003dcea8913328b3dae2cadc4dbb6f5fc4daa90567107ebeb0ae8c78eae998
+\end{lstlisting}
+\textbf{III.1-B}: TB3\_SUPPLEMENT=COLLECTED\_WITH\_LIMITATIONS; 243 source files. 0 primary files; 23 omitted sources.
+\begin{lstlisting}
+TB3_DEPLOYMENT_SUPPLEMENT_20261127T161321Z.zip
+SHA256=0343eea0a66bcef0c7dd23cb5f2ccd6a14053468630a4bc986ee35bd95e314cf
+\end{lstlisting}
+\textbf{III.1-C}: TB3\_EVIDENCE\_RECOVERY=NO\_PRIMARY\_EVIDENCE\_RECOVERED; 192 selected evidence. SSH authentication; 0 primary files.
+\begin{lstlisting}
+TB3_EVIDENCE_RECOVERY_20261127T162220389839Z.zip
+SHA256=e50b5414e9e348805332570affbfc91dbb4710971f1e53c9e24c60af50ee45f1
+\end{lstlisting}
+\subsection{Qualification matrix}
+\begin{longtable}{@{}p{.26\linewidth}p{.32\linewidth}p{.35\linewidth}@{}}\toprule Scope & Analytical status & Limitation\\\midrule\endhead
+BASE-05 & \raggedright\p{PASS_REPORTED} & Historical configuration; no fresh runtime\\
+Sandy Bridge portability & \raggedright\p{PASS_REPORTED} & Private image availability not checked\\
+5G PDU and user plane & \raggedright\p{PASS_REPORTED} & Primary logs not independently checked\\
+R03 E2SM-RC / PRB & \raggedright\p{ACTUATION_GATE=PASS_REPORTED} & KPM disabled; R3 losses\\
+KPM & \raggedright\p{NOT_QUALIFIED_IN_R03} & Separate validation needed\\
+Native dl\_bo & \raggedright\p{PASS_REPORTED} & DRB1 semantics not established\\
+T1 SISO & \raggedright\p{VALIDATED_ON_TRUE_R04_HOLDOUT_REPORTED} & Local transition only; no raw reanalysis\\
+T2 R04 & \raggedright\p{NOT_ESTABLISHED} & Raw retention only\\
+R6-G lifecycle & \raggedright\p{CLOSED_PASS_REPORTED} & Primary logs unresolved\\
+R6-A day stop & \raggedright\p{PASS_REPORTED} & Reported Ansible results\\
+R6-H preflight & \raggedright\p{CLOSED_PASS_REPORTED} & No fresh live admission\\
+R6-J variable contract & \raggedright\p{PASS_REPORTED} & Source repair only\\
+DRB1 / PI / MIMO / MPC & \raggedright\p{NOT_ADJUDICATED_IN_III2} & Later evidence required\\
+Overall independent deployment qualification & \raggedright\p{PENDING} & III.3 and III.4 pending\\
+\bottomrule\end{longtable}

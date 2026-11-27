@@ -1,0 +1,322 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[british]{babel}
+\usepackage{lmodern,microtype,booktabs,longtable,tabularx,array,amsmath,xcolor,listings,tikz,fancyhdr,xurl,hyperref}
+\usetikzlibrary{positioning,arrows.meta}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue!50!black}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{3em}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\pagestyle{fancy}\fancyhf{}\lhead{Sci-O-RAN / Tb3-VNTU}\rhead{Deployment protocol v1.0}\cfoot{\thepage}\setlength{\headheight}{15pt}
+\lstset{basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,frame=single,rulecolor=\color{black!25},showstringspaces=false,aboveskip=8pt,belowskip=8pt}
+\newcommand{\p}[1]{\path{#1}}
+\newcommand{\src}[1]{\par\smallskip\textit{Evidence reference:} #1\par}
+\begin{document}
+\begin{titlepage}
+\hypersetup{pageanchor=false}
+\vspace*{18mm}
+{\large SCI-O-RAN RESEARCH PROGRAMME\par}
+\vspace{16mm}
+{\Huge\bfseries Deployment Protocol I\\[3mm] Tb3-VNTU\par}
+\vspace{7mm}
+{\Large Software-based 5G/O-RAN research testbed\\Architecture, operation, scientific qualification and evidence traceability\par}
+\vspace{12mm}
+{\large Oleksandr Khoshaba\par}
+Department of Software Engineering, Vinnytsia National Technical University, Ukraine\\
+ORCID: \href{https://orcid.org/0000-0001-5375-6280}{0000-0001-5375-6280}
+\vfill
+\begin{tabularx}{\textwidth}{@{}lY@{}}
+Document identifier & SCI-ORAN-DP-TB3-001\\
+Revision & 1.0, 27 November 2026\\
+Historical source baseline & \p{569485a774124f18374611219cd999e1d5d5f819}\\
+Documentation checkpoint & \p{d622efb} (III.2, author console evidence)\\
+Release classification & Draft for independent review (III.4); private engineering documentation\\
+Evidence boundary & Historical qualification reported; primary-file recovery incomplete\\
+Execution authority & None granted by this document\\
+\end{tabularx}
+\vspace{10mm}
+\textbf{Acknowledgements.} CONNECT and Vinnytsia National Technical University are acknowledged for the research environment and support. AI-assisted preparation was used for retrospective analysis and drafting; the author retains responsibility for technical and publication decisions.
+\end{titlepage}
+\hypersetup{pageanchor=true}
+\setcounter{tocdepth}{1}
+\tableofcontents
+\clearpage
+\section{Purpose, scope and acceptance philosophy}
+Tb3-VNTU provides a software-based experimental plant for 5G standalone networking and O-RAN control research. The purpose of this protocol is to preserve the deployment architecture, operational procedures and evidence that support its historical qualification, and to define how a future authorised deployment should be assessed. It is not a claim that the platform is presently running or that every historical experiment has been independently replicated.
+
+Three distinct configuration epochs must be preserved. BASE-05-ZMQ-001 is the three-service software baseline. Phase 2 introduces a separate E2-enabled gNB, FlexRIC and control tooling. R6 and Prompt 12 introduce controlled lifecycle, evidence retention, admission and scientific transaction contracts. A source snapshot in October is not a replacement for a historical August runtime identity. Never infer that an image tag, Git commit or successful controller acknowledgement proves that the intended radio resource allocation was applied.
+\begin{tabularx}{\linewidth}{@{}lYY@{}}\toprule
+Profile & Included & Excluded or not established\\\midrule
+BASE-05 & Core, gNB, UE, ZMQ, IPv4 PDU & RIC, E2, xApp, physical RF, metrics stack\\
+Phase 2 / R03 & E2SM-RC, native gNB measurements, PRB actuation & KPM in R03; loss-free queue control at R03 load\\
+R6 / Prompt 12 & Lifecycle, evidence retention, SISO T1, preflight & Universal SISO model, MIMO, MPC; later DRB1/PI not adjudicated here\\\bottomrule
+\end{tabularx}
+
+The evidence grades used in this document are: independently verified archive/source identity; historical reported runtime result; derived arithmetic from reported values; and prospective operational requirement. These are separate. A missing original file is an evidence limitation, not proof of an experiment's failure. Conversely, retention of a file does not imply scientific validity.
+\src{\p{docs/architecture/TB3-BASE-05-ARCHITECTURE.md}; committed III.2 \p{architecture-and-operation.md} and \p{audit/qualification-matrix.csv}.}
+\section{Physical and virtual platform}
+The documented runtime host is \p{tb3-dell} (alias \p{tt} through the controller). The historical controller is \p{coll.vntu.org}; the author workstation HP is used for repository editing and evidence collection, not as the experimental radio plant. The operator must verify the intended host and resource ownership before acting. No CPU model, memory size or current disk capacity for the target is inferred from the HP disk report.
+\begin{tabularx}{\linewidth}{@{}lY@{}}\toprule Property & Recorded value (8 August 2026 host manifest)\\\midrule
+OS & Ubuntu 24.04.4 LTS\\
+Kernel & 6.8.0-137-generic\\
+Architecture & x86\_64; Sandy Bridge target\\
+Required CPU extensions & SSE4.1, SSE4.2, AVX\\
+Unavailable extensions & AVX2, FMA, AVX-512F\\
+Docker client/server & 29.7.2 / 29.7.2\\
+Compose & 5.4.0\\
+Recorded Git state & \p{632b27a27d33c10babb1f93042245dd712b2c835}; dirty working tree\\\bottomrule
+\end{tabularx}
+
+A generic native build may generate instructions unavailable on Sandy Bridge. The dedicated Dockerfiles target Sandy Bridge rather than relying on the reference build's \p{-march=native}. The source and runtime locks document the adaptation, but the original build is not claimed to be bit-reproducible: base image and package identities were not all pinned. Missing immutable private images are a deployment blocker until the authorised operator restores registry access; substituting an arbitrary tag is not an acceptable repair.
+\src{\p{manifests/hosts/tb3-dell.yaml}; BASE-05 architecture, section 3; Sandy Bridge Dockerfiles and runtime override.}
+\section{Logical and network architecture}
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[node distance=10mm and 13mm,box/.style={draw,rounded corners=2pt,align=center,minimum height=12mm,text width=37mm,font=\small},link/.style={<->,>=Stealth,thick}]
+\node[box] (core) {Open5GS 5GC\\10.53.1.2};
+\node[box,right=of core] (gnb) {srsRAN gNB\\10.53.1.3};
+\node[box,right=of gnb] (ue) {srsUE\\10.53.1.4};
+\node[box,below=of gnb] (ric) {FlexRIC / xApp\\10.53.1.10};
+\node[box,below=of ue] (tun) {UE TUN\\10.45.1.2/24};
+\draw[link] (core)--node[above,font=\scriptsize]{N2 / N3}(gnb);
+\draw[link] (gnb)--node[above,font=\scriptsize]{ZMQ}(ue);
+\draw[link,dashed] (gnb)--node[left,font=\scriptsize]{E2}(ric);
+\draw[link] (ue)--(tun);
+\end{tikzpicture}
+\caption{Historical transport topology. The dashed E2 link belongs to Phase 2, not BASE-05. The TUN-to-UPF user plane is carried through the gNB and Core, not a direct physical link.}
+\end{figure}
+\begin{tabularx}{\linewidth}{@{}lYY@{}}\toprule Interface & Address or endpoint & Purpose\\\midrule
+Docker bridge & \p{tcd-base05-zmq_ran}, 10.53.1.0/24 & Container transport\\
+N2 & AMF 10.53.1.2:38412 SCTP & NGAP control plane\\
+N3 & gNB to UPF & GTP-U user plane; verify actual runtime endpoints\\
+DL I/Q & gNB TX TCP 2000; UE RX gNB:2000 & Virtual radio samples\\
+UL I/Q & UE TX TCP 2001; gNB RX srsUE:2001 & Virtual radio samples\\
+PDU & UE 10.45.1.2/24; gateway 10.45.1.1 & Separate IP subnet\\
+E2 / E42 & RIC .10; ports 36421 / 36422 & Phase 2 only\\
+Native telemetry & host bridge .1:55555 UDP & Separate observability profile\\\bottomrule
+\end{tabularx}
+
+The recorded cell configuration is NR band 3, DL ARFCN 368500, 10 MHz, common SCS 15 kHz, TAC 7, PLMN 00101, SST 1, QAM64 MCS tables, and inactivity timer 7200 s. The ZMQ base sample rate is 11.52 million samples per second. These are configured values, not a measured real-time timing guarantee. The R03 cell had 52 PRBs. Neither an antenna nor a USRP is involved. This protocol makes no OTA or RF compliance claim.
+\src{BASE-05 architecture; \p{deploy/phase-1-baseline/base-05-zmq/configs/gnb_zmq_base05.yaml}; Phase 2 RIC and gNB locks.}
+\section{Software identities and configuration control}
+\subsection{Baseline and portability}
+\begin{tabularx}{\linewidth}{@{}lYY@{}}\toprule Service & Historical reference tag & Role\\\midrule
+5GC & \p{tcd-oran/base05-open5gs:v2.7.0-e584550e} & Open5GS 2.7.0\\
+gNB & \p{srsran/gnb-zmq:24.10.0-eca587d0597a-v2} & srsRAN Project 24.10.0\\
+UE & \p{srsran/srsue-zmq:23.11-eea87b1d893a} & srsRAN 4G srsUE 23.11\\\bottomrule
+\end{tabularx}
+The reference Compose model has pull policy never. The Sandy Bridge override changes the three image references to pinned registry digests and the pull policy to missing. Exact override is reproduced in Appendix A. The generic \p{scripts/compose.sh} inside BASE-05 uses only the reference Compose file; it is therefore not the correct standalone Tb3 Sandy Bridge startup route. The portability wrapper combines both files. Never bypass the override on Tb3.
+
+The historical Core and gNB use privileged containers; UE uses NET\_ADMIN, SYS\_NICE and \p{/dev/net/tun}. The Core exposes TCP 9999 in the recorded configuration. A future site must review privileges, network exposure, local subscriber provisioning and ownership before using this model. Do not publish resolved Compose configurations or subscriber credentials. The UE configuration was not included in the screened source snapshot; use the authorised private repository and do not invent subscriber parameters. A full standalone rebuild from this PDF is consequently not established.
+\subsection{Phase 2 runtime identity}
+The RIC is a standalone Docker component attached to the baseline network, not a BASE-05 Compose service. The RIC runtime lock specifies E2AP V3, KPM V3.00 library version, source revision \p{b1d6d36334a44a0dfeaacd643b82948259355d7c}, and no restart policy. Library availability is not KPM qualification. The R03 gNB runtime lock specifies \p{sci-oran/gnb:action11r48-prbfix-sandybridge}, image ID \p{sha256:4af028e1849c2c23848e342681d04ec1a1d2732ee25f7d41290018c93da05eb1}, source revision \p{9d5dd742a70e82c0813c34f57982f9507f1b6d5d}, DU E2 enabled, CU E2 disabled, RC enabled and KPM disabled. Its overlay mounts the separate E2 configuration read-only. The earlier Prompt 11A lifecycle runbook names a different gNB image ID; it must not be used as an identity assertion for R03. Use the operation-specific lock and compare the actual image ID and config digest.
+\src{\p{deploy/phase-2-flexric/tb3-runtime/locks/tb3-ric-runtime.lock}; \p{tb3-gnb-runtime.lock}; \p{compose.lifecycle-gnb.yml}.}
+\section{Deployment preparation and admission}
+\textbf{The commands in this section are a prospective runbook, not an instruction to start the testbed now.} The operator must obtain separate authorisation, verify exclusive ownership of the target resources, and use current repository-controlled contracts. No fresh runtime was started in III.1--III.3.
+\subsection{Read-only checks}
+Run on the intended host or controller as appropriate, not indiscriminately on HP. The following are generic inspection commands; they do not install packages or change the testbed.
+\begin{lstlisting}[language=bash]
+hostname
+uname -a
+lscpu
+df -h .
+df -i .
+git status --short
+git rev-parse HEAD
+docker version
+docker compose version
+docker ps -a
+docker network ls
+ip -4 route show
+ip -4 addr show
+ls -l /dev/net/tun
+\end{lstlisting}
+Check actual target branch and commit against the approved runtime contract. Confirm Docker image availability and exact identity, available capacity, absence of overlapping Docker/PDU routes, access to the controller evidence destination, local provisioning, and that any active resources belong to the intended operation. Do not prune Docker or delete existing evidence to satisfy a capacity gate. A failed precondition is NO GO; record the specific condition and stop before mutation.
+\subsection{Historical BASE-05 standalone reproduction}
+The following is for a separately approved standalone BASE-05 profile, not for the four-component managed lifecycle. The local Open5GS environment is created by the operator from the audited example only if absent, with mode 0600, and never committed. Confirm the ignored UE configuration is present and appropriate. On the experimental host, inspect the effective two-file model without exporting its resolved secrets:
+\begin{lstlisting}[language=bash]
+cd ~/project/tcd-oran-testbed-integration
+cd deploy/phase-1-baseline/base-05-zmq
+test -f configs/open5gs.env
+test -f configs/ue_zmq_base05.conf
+docker compose -f compose.runtime.yml \
+  -f compose.sandybridge.yml config --quiet
+docker compose -f compose.runtime.yml \
+  -f compose.sandybridge.yml config --images
+\end{lstlisting}
+The historical wrapper \p{scripts/tb3-sandybridge-up.sh} at repository root delegates to the baseline wrapper and stages Core health, gNB running, UE running and IPv4 tunnel checks. Use it only for the standalone profile. The matching down wrapper is used for that profile. A managed runtime must instead use the canonical lifecycle in Section 6.
+
+Verify Core health (internal 127.0.0.20:7777), N2 association and actual UE tunnel; then perform the separately authorised bounded smoke check. For example, the historical baseline runbook uses the following inspection and five-packet probe:
+\begin{lstlisting}[language=bash]
+docker inspect base05_open5gs_5gc \
+  --format '{{if .State.Health}}{{.State.Health.Status}}{{end}}'
+docker exec base05_srsran_srsue \
+  ip -o -4 addr show dev tun_srsue
+# Active smoke only after approval:
+docker exec base05_srsran_srsue \
+  ping -I tun_srsue -c 5 10.45.1.1
+\end{lstlisting}
+A healthy Core and running containers are necessary but not sufficient. Require Random Access Complete, RRC Connected, PDU establishment, the expected IPv4 tunnel and successful user-plane probe. The historical recovery on 11 August documented a configuration A/B comparison: inclusion of the metrics block coincided with failure to attach, while the earlier configuration without metrics restored access and 0\% ping loss. Keep baseline and observability profiles separate; this is an observed configuration-dependent outcome, not a universal proof that metrics always cause failure.
+\src{\p{docs/runbooks/BASE-05-ZMQ-RUNBOOK.md}; baseline Compose and Sandy Bridge scripts.}
+\section{Canonical managed lifecycle}
+\subsection{Controller and binding model}
+The later four-component runtime is managed via Ansible. The controller is the mutation authority; top-level \p{scripts/tb3-lifecycle.sh} is a compatibility proxy. R6-G closes the single-authority design. R6-J then repairs binding of repository policy when an external inventory is used. The external inventory supplies connection and membership; repository group variables supply the expected branch and storage defaults; host variables supply the inventory host, hostname and repository location. Group variables are explicitly loaded before host variables. The source at the pinned October commit requires exactly one explicit target in the \p{sci_oran_vms} inventory group and explicit \p{--confirm}. Earlier runbook examples without a target are historical, not the correct syntax for this revision.
+
+The canonical source is \p{sci-oran/ansible/lifecycle/bin/tb3-lifecycle.sh}. It derives the default Ansible root from its own location, permits explicit \p{SCI_ORAN_ANSIBLE_ROOT}, \p{SCI_ORAN_INVENTORY}, \p{SCI_ORAN_PLAYBOOK_DIR}, and requires the repository group and host contract files. Check actual controller paths; the earlier installed wrapper copy may differ. The following examples assume the authorised controller checkout and its configured external inventory:
+\begin{lstlisting}[language=bash]
+cd ~/project/tcd-oran-testbed-integration
+export SCI_ORAN_INVENTORY="$HOME/sci-oran/ansible/inventory.ini"
+L=sci-oran/ansible/lifecycle/bin/tb3-lifecycle.sh
+bash "$L" --help
+# Following operations are MUTATING; separate approval required.
+# Choose only the intended operation, never run all of these.
+bash "$L" day-start --target tb3-dell --confirm
+bash "$L" day-stop --target tb3-dell --confirm
+\end{lstlisting}
+Use fresh operation IDs; never replay a consumed operation ID. The supported operations deploy, teardown, recover, reset, day-start and day-stop have distinct meanings. Recover reuses teardown and deploy; reset is controlled rather than arbitrary Docker cleanup. Do not use manual Compose in parallel with a canonical managed lifecycle. Do not assume that a day-start gate grants admission to a scientific experiment.
+\subsection{Run sequence and acceptance}
+\begin{center}
+\begin{tikzpicture}[node distance=5mm,flowstep/.style={draw,rounded corners=2pt,text width=100mm,align=center,minimum height=9mm,font=\small}]
+\node[flowstep] (a) {Read-only preconditions and explicit operation identity};
+\node[flowstep,below=of a] (b) {Approved lifecycle mutation: Core $\rightarrow$ RIC $\rightarrow$ gNB $\rightarrow$ UE};
+\node[flowstep,below=of b] (c) {Health, image IDs, network ownership, retained evidence};
+\node[flowstep,below=of c] (d) {Fresh generic preflight; separate scientific admission};
+\node[flowstep,below=of d] (e) {Authorised operation and evidence capture};
+\node[flowstep,below=of e] (f) {Day-stop: capture, retain, teardown and clean-state gate};
+\foreach \x/\y in {a/b,b/c,c/d,d/e,e/f}{\draw[-{Stealth}] (\x)--(\y);}
+\end{tikzpicture}
+\end{center}
+The Prompt 11A runbook reports deploy, teardown, redeploy, recover, reset, day-start, day-stop and idempotency qualification. R6-G reports a later start and stop with final \p{STOPPED_CLEAN}. R6-A reports Ansible ok=143, changed=21, failed=0, unreachable=0. The historical R6-G start and stop identifiers and log hashes appear in Appendix C. The original logs were not recovered in the present audit; these are reported gates, not a new operational validation.
+
+R6-J records a failed day-start with no changed tasks due to missing expected-branch binding. The repair explicitly loads both group and host variables; its static gates passed, but it explicitly did not execute day-start. Treat this as source-level repair qualification rather than a new live PASS.
+\src{\p{docs/runbooks/TB3-LIFECYCLE-RUNBOOK.md}; \p{sci-oran/ansible/lifecycle/docs/r6-g-canonical-lifecycle-closure.md}; R6-A and R6-J closure documents.}
+\section{Experiment admission, measurement and retention}
+R6-H defines a single generic preflight authority, \p{scripts/experiment-harness/lib/preflight.sh}, invoked by \p{run-experiment.sh}. Provider order is platform readiness (doctor), portable-runtime binding validation, portable-runtime admission, and final generic adjudication. The entrypoint explicitly owns Python, jsonschema policy and admission output bindings; ambient defaults are not acceptable. The recorded qualification was 19/19 generic preflight tests and 8/8 portable runtime tests on both controller and Tb3, without a new live preflight cycle. The Tb3 recorded Python and jsonschema versions were 3.12.3 and 4.10.3, with Draft 2020-12 capability. The historical controller versions differ. Generic preflight cannot generate traffic, perform PRB control, mutate Docker or install packages.
+
+The harness usage surface at the pinned source requires experiment ID, workspace root, traffic command, explicit preflight Python executable, jsonschema policy and portable admission output. Optional cooldown and KPM arguments are profile-specific. The harness traps interrupt and termination and records incomplete runs; a cleanup attempt is not proof of successful cleanup. Scientific Prompt 12 admission is separate and must prove current applied state, receiver readiness, correct token and time relations before the trigger. A consumed scientific trigger is never replayed to recover missing evidence. No automatic experimental retry is authorised by this protocol.
+\subsection{Evidence storage architecture}
+\begin{tabularx}{\linewidth}{@{}lYY@{}}\toprule Tier & Function & Required discipline\\\midrule
+C0 & Git repository control plane & Source, schema, contracts, indices; no bulk capture\\
+C1 & Ephemeral runtime & No inference of liveness from path presence\\
+C2 & VM-local acquisition & Preserve run identity and primary data\\
+C3 & Controller retained evidence & Bounded transfer, independent manifest equality, explicit promotion\\
+C4 & Release / archive & Separate publication and release artefacts\\\bottomrule
+\end{tabularx}
+The controller root is historically \p{/home/khoshaba/sci-oran}, with retained evidence under \p{retained-evidence} and releases under \p{releases}; VM acquisition root is \p{/home/khoshaba/sci-oran-evidence}. R6-D uses \p{sci-oran-retain-evidence.py} for controller-initiated transfer into isolated staging, source and destination SHA256 validation and explicit promotion. The first bounded reported qualification retained two files, 1518 bytes, without source deletion. R6-E requires host, absolute path, artefact class, provenance and deterministic identity; FIFO existence or old admission metadata cannot prove current process liveness. Historical paths are retained in the private evidence index and must not be rewritten to imply current accessibility.
+\src{R6-D/E/F/H documents in \p{sci-oran/ansible/lifecycle/docs/}; harness source.}
+\section{Observability and time semantics}
+Native JSON scheduler telemetry is separate from E2SM-KPM. The observed native telemetry profile used the gNB runtime at source revision \p{9d5dd742a70e82c0813c34f57982f9507f1b6d5d}, JSON UDP to 10.53.1.1:55555, configured scheduler reporting period 1000 ms. The source port was ephemeral. The historical report distinguishes gNB epoch timestamp in seconds, receiver wall clock in ns, and receiver monotonic clock in ns. Preserve each. Monotonic intervals are suitable within a single clock domain; epoch correlation requires clock qualification. Do not infer radio-frame or one-way air-interface latency from the receiver-minus-source timestamp.
+\begin{tabularx}{\linewidth}{@{}lrr@{}}\toprule Statistic & gNB timestamp interval (ms) & host monotonic interval (ms)\\\midrule
+Count & 27 & 27\\
+Mean & 1065.741 & 1065.742\\
+Median & 1064.000 & 1064.215\\
+Minimum & 1060.000 & 1059.832\\
+P95 & 1076.700 & 1076.746\\
+P99 & 1077.740 & 1077.608\\
+Maximum & 1078.000 & 1077.825\\
+Standard deviation & 4.621 & 4.651\\\bottomrule
+\end{tabularx}
+These historical statistics demonstrate why nominal sampling intervals must not replace recorded timestamps. They do not establish universal Tb3 telemetry timing. Receiver throughput for Prompt 12 uses complete 0.2 s intervals; do not conflate that measurement cadence with the native scheduler telemetry period. Retain raw receiver output, interval bounds, partial terminal interval flags, actuator command, acknowledgement and applied readback timestamps. A sample crossing the applied transition is not an ordinary post-step stationarity sample.
+
+The native telemetry document identifies \p{dl_bs} as a last-known sum of RLC TX buffer states across UE LCIDs, in bytes; BSR is a last-known UL report, not a DL queue. R03 reports a field labelled \p{dl_bo}. No equivalence to the single DRB1 native queue is assumed here. To qualify future queue control, identify the exact counter and code path, LCID, measurement units, reporting cadence, missing samples and resets. Measure $Q_{\rm bytes}(t)$ directly; datagram equivalents are derived only under a stated payload/overhead convention. Distinguish offered rate, delivered payload goodput and scheduler transport-block rate.
+\src{\p{docs/03-native-gnb-telemetry.md}; \p{docs/12-siso-system-identification-design.md}; R03 handoff.}
+\section{Functional evidence and PRB actuation}
+The historical baseline recovery reports successful RRC and PDU establishment and 0\% gateway ping loss. The historical pre-actuation reference experiment on 14 August (8 Mbit/s DL, fixed transfer 20M) reports 20.97 s sender, 21.04 s receiver, 7.97 Mbit/s receiver rate, 1.439 ms jitter and 0/14484 packet loss. The earlier reverse-mode workload failed its expected bounded termination contract; it was replaced with a Core-side iperf3 client and a UE namespace server, no reverse mode, and a safety timeout of 60 s. Do not apply the old 8 Mbit/s workload to the distinct 18 Mbit/s R03 experiment.
+\subsection{R03: validated actuation as reported}
+Experiment \p{EXP-20260817-A11R50-PRB25-18MBIT-R03}, 17 August 2026. A single E2SM-RC slice quota request set minimum 0 and maximum 25 percent. In the documented 52-PRB cell, $52\times0.25=13$ PRBs. Record the distinction between request in percent and applied quota in PRBs. The historical chain is $u_{cmd}\rightarrow u_{ack}\rightarrow u_{applied}\rightarrow$ measured plant response. U\_CMD, U\_ACK and U\_APPLIED\_READBACK were reported PASS. The acknowledgement alone is not sufficient.
+\begin{tabularx}{\linewidth}{@{}Yrr@{}}\toprule Measure & Pre-control & Post-control\\\midrule
+Receiver throughput (Mbit/s) & 17.8 & 7.01\\
+UDP loss (\%) & 0 & 32\\
+Maximum DL NewTx (PRB) & 48 & 13\\
+Mean dl\_bo (reported field) & 45396.31 & 3978307.50\\
+Maximum dl\_bo & 109416 & 6066373\\\bottomrule
+\end{tabularx}
+Post-control 13,671 DL NewTx samples contained zero reported grants above 13 PRBs. Throughput response, queue response, native telemetry and no restart were reported PASS. The mean dl\_bo increased by a factor of approximately 87.635; the throughput declined by about 60.6\% (arithmetic from rounded reported values). This is a successful actuation test but a loss-producing R3 outcome, not a qualified loss-free queue controller. Earlier negative R02 remains part of the evidence history. E2SM-KPM was disabled in R03. The R03 frozen dataset record identifies 57 files and a published DOI in its historical register; the primary bytes were not recovered in III.1.
+\src{\p{docs/11r-runtime-prb-actuation-handoff.md}; R03 dataset record directory.}
+\section{Scientific identification and controller boundaries}
+\subsection{T1 local SISO identification}
+The historical T1 protocol applies a 13-to-26 PRB transition at 18 Mbit/s UDP DL. Three estimation replications (R01, R02, R03V2) are frozen; R02 remains included. R04 was reserved unseen and not used for fitting, model selection or thresholds. The canonical R03V2 experiment identity remains R03. Use the run IDs in Appendix C.
+\begin{tabularx}{\linewidth}{@{}lrrr@{}}\toprule Replication & Pre (kbit/s) & Post (kbit/s) & Gain (kbit/s/PRB)\\\midrule
+R01 & 7371.8 & 9596.4 & 171.123\\
+R02 & 6611.0 & 9534.2 & 224.862\\
+R03V2 & 7260.2 & 9492.6 & 171.723\\
+R04 (holdout) & 7285.2 & 9614.8 & 179.200\\\bottomrule
+\end{tabularx}
+The reported estimation mean gain is 189.235897 kbit/s/PRB, median 171.723077, population CV 13.312655\%. The historical model selection metric is leave-one-replication-out NRMSE. The selected normalised ARX1 parameters are $a=0.5235206985$, $b=0.4826205808$, normalised steady gain 1.012888869. The equivalent discrete pole time constant $-T_s/\ln(a)$ for $T_s=0.2$ s is about 0.3091 s. This is not a separately fitted FOPDT time constant.
+\begin{tabularx}{\linewidth}{@{}Yr@{}}\toprule Candidate & Mean LORO NRMSE (\%)\\\midrule ARX1 & 27.268449\\ FOPDT & 27.340213\\ Discrete first order & 29.350637\\ Static/quasi-static & 31.447423\\\bottomrule\end{tabularx}
+
+The unseen R04 had observed gain 179.2, gain APE 5.600389\% (limit 23.765052\%), dynamic RMSE 581.234498 kbit/s and dynamic NRMSE 24.949970\% (limit 35.626969\%). The original result is \p{VALIDATED_ON_TRUE_R04_HOLDOUT}. Definitions: gain APE uses absolute observed gain as denominator; dynamic NRMSE uses absolute observed throughput change. These are reported values, not re-fitted results from the current archive. T1 supports only a local open-loop identification claim, not general linearity, reverse-transition symmetry or controller synthesis for every load.
+\subsection{T2 retention is not scientific validation}
+The T2 protocol targets 26-to-39 PRB under the same offered DL load. The historical replacement adjudication classified R01 invalid due to timing, R02 abandoned before trigger and R03 as the one valid estimation repetition at that checkpoint. Do not count failed or incomplete runs as valid estimation replications. The later T2 R04 retained 33 files, 1,139,801 bytes; reported duration 184.59 s, goodput 10.2 Mbit/s and loss 42\%. Independent U\_CMD was not proven, U\_ACK not observed, external primary gNB log not included, and interval integrity not verified. Original status \p{RAW_CAPTURE_ARCHIVED_NOT_SCIENTIFICALLY_VALIDATED}. No T2 model or independent holdout claim follows from this record.
+\subsection{Prospective control programme}
+For subsequent authorised experiments define R1 as no measurable persistent queue within specified accuracy/window, R2 as measurable queue under agreed loss/QoS constraints, and R3 as overload with confirmed losses or violated performance limits. Require zero UDP deficit per session as a primary constraint, minimise confirmed PRB-time $J_u=\int u_{applied}(t)\,dt$ (PRB seconds), then minimise native queue within the admitted operating region. Initial active probing must be explicit, bounded and use applied-state feedback. These are project design requirements, not results established by T1 or R03. Later native DRB1 queue and PI experiments, MIMO and MPC are outside the independently inspected Tb3 evidence set for this revision; no blanket PASS is assigned. For future Tb4 time-scaled comparison record both logical and wall-clock time and never assume equal sample rates imply equal actual throughput.
+\src{T1 closeout and scientific result JSON; T2 estimation replacement adjudication; T2 R04 metadata; III.2 contract.}
+\section{Shutdown, troubleshooting and safety}
+For managed operation, first stop the authorised experimental workload and preserve its evidence, then execute the canonical day-stop for the intended target. Capture runtime state and verify retained evidence before teardown. Require absence of owned 5GC, RIC, gNB, UE containers, lifecycle network and UE TUN; verify only owned resources are removed and no persistent evidence or images are deleted. Container absence does not independently establish graceful termination of each application. A historical STOPPED\_CLEAN is a scope-specific lifecycle result, not evidence of the present host state.
+\begin{longtable}{@{}p{.25\linewidth}p{.32\linewidth}p{.35\linewidth}@{}}\toprule Symptom & Historical basis / diagnosis & Safe disposition\\\midrule\endhead
+UE attach stalls & BASE-05 metrics configuration A/B recovery & Verify profile and known configuration; do not repeatedly restart or mix overlays.\\
+CPU illegal instruction / incompatible image & Sandy Bridge lacks AVX2/FMA & Verify immutable compatible artefact and CPU flags; no unapproved substitution.\\
+SSH authentication failure & III.1-C return code 255, first hop may block second & Check authorised credentials outside protocol; no host-key bypass, no conclusion of data loss.\\
+Missing expected branch & R6-J external inventory binding gap & Use explicit repository group and host contracts; fresh authorisation for next mutation.\\
+Receiver not ready / trigger race & T2 diagnostic history & Preserve invalid attempt; do not replay consumed trigger; fresh admission required.\\
+PRB ACK without readback & Earlier negative actuation & Do not assert applied control; retain evidence and classify uncertainty.\\
+Loss under quota reduction & R03 32\% loss & R3, not R2 success; stop according to authorised workload contract.\\
+Unresolved evidence & III.1-C primary retrieval failed & Preserve expected hashes and original paths; distinguish report from verified bytes.\\\bottomrule\end{longtable}
+No Docker prune, blanket process kill, forced Git push, or deletion of user data is authorised. If a stop gate fails, preserve evidence and escalate to the authorised administrator. Do not create a new cleanup implementation merely to obtain a PASS.
+\section{Evidence audit and acceptance report}
+\input{appendices/audit-tables.tex}
+The repository documentary snapshot is anchored by its ZIP comment and baseline commit. The supplementary source snapshot contains 243 included source files with Git blob SHA1 and SHA256 verified during III.2; 23 source files were omitted by the screening process. Three collection archives were verified against recorded SHA256. The selected 192 primary files were not recovered, because the SSH path returned authentication failures. The failure of the nested hop is not independently established. No new experiments are required merely to complete the documentation.
+
+For audit III.4, independently check the protocol against the committed indices, source paths, figure topology, historical runtime identities, exact commands, scientific numbers and acceptance boundaries. Confirm that no sensitive provisioning values or private logs have been added. If later primary data become available, append evidence-specific adjudication in a new revision without altering original statuses. The final protocol acceptance must remain distinct from runtime deployment acceptance.
+\section{References and related research}
+The following identifiers are recorded in the committed publication register. They are supplied by the author or historical repository, not newly downloaded and checked in III.3. Their contents must not be used as substitute primary evidence without separate inspection.
+\begin{tabularx}{\linewidth}{@{}lY@{}}\toprule Material & DOI\\\midrule
+Tb3 R03 dataset & \href{https://doi.org/10.5281/zenodo.21998451}{10.5281/zenodo.21998451}\\
+Tb3 preprint & \href{https://doi.org/10.5281/zenodo.23888187}{10.5281/zenodo.23888187}\\
+Tb3 dataset & \href{https://doi.org/10.5281/zenodo.24036364}{10.5281/zenodo.24036364}\\
+Tb3--Tb5 comparison & \href{https://doi.org/10.5281/zenodo.24135168}{10.5281/zenodo.24135168}\\
+Twelve attempts & \href{https://doi.org/10.5281/zenodo.24133074}{10.5281/zenodo.24133074}\\
+Tb4-TS10 software & \href{https://doi.org/10.5281/zenodo.24588674}{10.5281/zenodo.24588674}\\
+Tb4-TS10 dataset & \href{https://doi.org/10.5281/zenodo.24588701}{10.5281/zenodo.24588701}\\
+Tb4-TS10 preprint & \href{https://doi.org/10.5281/zenodo.24588715}{10.5281/zenodo.24588715}\\\bottomrule\end{tabularx}
+\section{Conclusions}
+The historical repository documents a software-only 5G baseline, a separate validated PRB actuation profile, an automated lifecycle and a local SISO T1 model with true unseen validation. This is sufficient to describe the architecture and operational methodology in detail, but not to claim full independent requalification. The original R03 actuation success coexists with R3 loss; T2 retention coexists with unestablished scientific validity. The successful documentation commit does not establish live readiness. The protocol is released for III.4 review with explicitly incomplete primary evidence and no additional active operation.
+\appendix
+\clearpage
+\section{Recorded configuration excerpts}
+The following files are byte-for-byte copies of screened source files from the historical snapshot, selected for their architectural importance. They contain no subscriber secret files. Use the private repository for actual execution; these excerpts are not a standalone deployment bundle. The source identity index in the committed documentation identifies the original paths and hashes.
+\subsection{Sandy Bridge override}
+\lstinputlisting{appendices/compose.sandybridge.yml}
+\subsection{BASE-05 gNB configuration}
+\lstinputlisting{appendices/gnb_zmq_base05.yaml}
+\subsection{Phase 2 gNB configuration}
+\lstinputlisting{appendices/gnb-e2sm-rc.yaml}
+\subsection{Phase 2 lifecycle overlay}
+\lstinputlisting{appendices/compose.lifecycle-gnb.yml}
+\section{Canonical file navigation}
+\input{appendices/source-map.tex}
+\section{Historical evidence identities}
+\subsection{R6-G controller log identities}
+\begin{lstlisting}
+DAY_START_OPERATION_ID=lifecycle-day-start-20261002T131044Z-e85515e6
+DAY_START_CONTROLLER_LOG_SHA256=17b30b2a121be1fc7a6633f912e3e36968dbdee303b0d9f45aba272d3a6956f7
+DAY_STOP_OPERATION_ID=lifecycle-day-stop-20261002T132844Z-280af7de
+DAY_STOP_CONTROLLER_LOG_SHA256=e06a1846075e877f8bc0f463d833ee0b318eda1a3e3b6637f53275c2c270a980
+TB3_RUNTIME_FINAL_STATE=STOPPED_CLEAN
+\end{lstlisting}
+Reported hashes only; the log bytes were not recovered. Historical paths and expected hashes are in the committed selected-primary-evidence register.
+\subsection{T1 canonical runs}
+\begin{lstlisting}
+R01   RUN-20260822T142755Z-009
+R02   RUN-20260822T143648Z-010
+R03V2 RUN-20260822T161918Z-014
+R04   RUN-20260822T164537Z-015
+\end{lstlisting}
+\subsection{T2 retained R04}
+\begin{lstlisting}
+RUN-20261013T152106Z-001
+SOURCE_MANIFEST_SHA256=458a3006ad2b249cc9b89ad6ebd4036389af5404dc505d18ca06bc85b13195d7
+DESTINATION_MANIFEST_SHA256=458a3006ad2b249cc9b89ad6ebd4036389af5404dc505d18ca06bc85b13195d7
+RAW_CAPTURE_ARCHIVED_NOT_SCIENTIFICALLY_VALIDATED
+\end{lstlisting}
+\end{document}
