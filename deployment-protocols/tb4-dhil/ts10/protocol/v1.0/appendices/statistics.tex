@@ -1,0 +1,27 @@
+\subsection{Direction-level transport statistics}
+\begin{longtable}{@{}p{.23\textwidth}lrrrrrr@{}}\toprule
+Run & Dir. & Replies & Cycles & Ms/s & Target (\%) & Factor & Clip (\%)\\\midrule\endhead
+FINAL CORRECTIVE & DL & 2679 & 2909 & 1.094763 & 95.032 & 10.523 & 0.000000\\
+FINAL CORRECTIVE & UL & 2879 & 2881 & 1.083751 & 94.076 & 10.630 & 6.686782\\
+FINAL LIVE & DL & 1013 & 1092 & 1.077603 & 93.542 & 10.690 & 0.000000\\
+FINAL LIVE & UL & 1059 & 1061 & 1.058355 & 91.871 & 10.885 & 4.095134\\
+M2-S2-H & DL & 3003 & 3764 & 1.000464 & 86.846 & 11.515 & 0.000004\\
+M2-S2-H & UL & 3003 & 3764 & 1.005896 & 87.317 & 11.452 & 0.000004\\
+\bottomrule\end{longtable}
+\subsection{Request-response intervals (ms)}
+\begin{longtable}{@{}p{.27\textwidth}lrrrrr@{}}\toprule
+Run & Dir. & Mean & Median & P95 & P99 & Max\\\midrule\endhead
+FINAL CORRECTIVE & DL & 10.859 & 10.071 & 20.066 & 20.122 & 39.412\\
+FINAL CORRECTIVE & UL & 10.243 & 10.073 & 10.374 & 11.473 & 354.394\\
+FINAL LIVE & DL & 10.573 & 10.059 & 15.101 & 20.123 & 26.622\\
+FINAL LIVE & UL & 10.371 & 10.064 & 10.783 & 12.188 & 235.900\\
+M2-S2-H & DL & 10.589 & 9.949 & 21.388 & 22.210 & 183.445\\
+M2-S2-H & UL & 10.484 & 10.014 & 20.963 & 21.831 & 114.056\\
+\bottomrule\end{longtable}
+\subsection{Aggregate Replay accounting}
+\begin{longtable}{@{}p{.27\textwidth}rrrr@{}}\toprule
+Run & Replies & Cycles & Complex samples & Padded B\\\midrule\endhead
+FINAL CORRECTIVE & 5,558 & 5,790 & 66,286,392 & 266,803,200\\
+FINAL LIVE & 2,072 & 2,153 & 24,365,112 & 99,210,240\\
+M2-S2-H & 6,006 & 7,528 & 69,382,158 & 346,890,240\\
+\bottomrule\end{longtable}

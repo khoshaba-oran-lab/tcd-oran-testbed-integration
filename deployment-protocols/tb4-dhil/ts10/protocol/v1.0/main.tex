@@ -1,0 +1,429 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[british]{babel}
+\usepackage{lmodern,microtype,booktabs,longtable,tabularx,array,amsmath,xcolor,listings,tikz,fancyhdr,xurl,hyperref}
+\usetikzlibrary{positioning,arrows.meta}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue!50!black,pdftitle={Deployment Protocol II -- Tb4-TS10}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}\setlength{\emergencystretch}{3em}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\pagestyle{fancy}\fancyhf{}\lhead{Sci-O-RAN / Tb4-TS10}\rhead{Deployment protocol v1.0}\cfoot{\thepage}\setlength{\headheight}{15pt}
+\lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,columns=fullflexible,frame=single,rulecolor=\color{black!25},showstringspaces=false,aboveskip=7pt,belowskip=7pt}
+\newcommand{\p}[1]{\path{#1}}
+\newcommand{\src}[1]{\par\smallskip\textit{Evidence reference:} #1\par}
+\newcommand{\st}[1]{\texttt{\detokenize{#1}}}
+\begin{document}
+\begin{titlepage}
+\hypersetup{pageanchor=false}
+\vspace*{15mm}
+{\large SCI-O-RAN RESEARCH PROGRAMME\par}
+\vspace{14mm}
+{\Huge\bfseries Deployment Protocol II\\[3mm] Tb4-TS10\par}
+\vspace{7mm}
+{\Large Time-scaled digital hardware-in-the-loop 5G research testbed using USRP X310\par}
+\vspace{3mm}
+{\large Architecture, deployment, bounded functional validation, operation and evidence traceability\par}
+\vspace{12mm}
+{\large Oleksandr Khoshaba\par}
+Department of Software Engineering, Vinnytsia National Technical University, Ukraine\\
+ORCID: \href{https://orcid.org/0000-0001-5375-6280}{0000-0001-5375-6280}
+\vfill
+\begin{tabularx}{\textwidth}{@{}lY@{}}
+Document identifier & SCI-ORAN-DP-TB4-TS10-001\\
+Revision & 1.0, 27 November 2026\\
+Historical campaign & 26--27 November 2026; antecedent Actions 16--18\\
+Documentation checkpoint & \p{264a28e} (Tb3 closeout, author console evidence)\\
+Release class & Private engineering document; draft for IV.2 review\\
+Functional scope & Bounded native uplink through digital X310 Replay\\
+Original campaign & \st{CLOSED_PARTIAL}; no additional attempts authorised\\
+\end{tabularx}
+\vspace{9mm}
+\textbf{Acknowledgements.} CONNECT and Vinnytsia National Technical University are acknowledged for the research environment. AI-assisted retrospective analysis and drafting were used; the author retains responsibility for the research and publication decisions.
+\end{titlepage}
+\hypersetup{pageanchor=true}
+\setcounter{tocdepth}{1}\tableofcontents\clearpage
+\section{Purpose, scope and acceptance philosophy}
+This protocol records the deployment of Tb4-TS10, the first functionally demonstrated time-scaled mode of the Tb4 digital hardware-in-the-loop (DHIL) architecture. Its primary purpose is to enable an independent engineer to reconstruct the experimental configuration, understand the controlled launch sequence, verify the evidence and distinguish what was actually demonstrated from what remains a research objective. It complements the scientific preprint and the accompanying software and dataset rather than replacing them.
+
+The mode designation TS10 refers to a \emph{target} wall-clock dilation factor of ten, not an exact measured rate. The historical name Tb4-SLOW is retained in original file names, release identifiers and verdicts. No archive, marker or original result is renamed or altered. Tb4-TS5, Tb4-TS2 and Tb4-RT are future modes, not interchangeable configurations or already validated systems.
+
+\begin{tabularx}{\textwidth}{@{}p{.28\textwidth}Y@{}}\toprule
+Scope & Definition and boundary\\\midrule
+Functional deployment & Native gNB and srsUE exchange digital I/Q through a physical X310 Replay block; NG Setup, RRC, authentication, registration, PDU session and a bounded UL UDP transaction are demonstrated.\\
+Hardware qualification & Finite Replay record/play/readback operations on two logical directions; no active Radio edges in the experimental graph.\\
+Operational qualification & Observed process absence, Replay quiescence and owned-network cleanup in the final corrective run; graceful srsUE exit not qualified.\\
+Excluded & RF transmission or reception, over-the-air propagation, real-time operation, general DL user-plane traffic, sustained load, RIC/E2 control, PRB actuation and native RLC queue qualification on Tb4.\\
+Future research & Action 18 PRB/RLC, Action 19 SISO/MIMO, Action 20 PI/MPC and Action 21 comparative evaluation remain separate admissions.\\\bottomrule
+\end{tabularx}
+
+The original strict verdict \st{PARTIAL_FINAL_LIVE} is immutable. The retrospective functional classification \st{CLOSED_PASS_BOUNDED_UL} is deliberately narrower. It does not imply an overall original PASS. A successful proof-of-concept is not proof of a production-ready deployment, statistically general reliability or complete resource release.
+
+The protocol is descriptive and retrospective. It grants no access to shared infrastructure and does not authorise a sixth UE attempt. Historical commands in the appendices document the procedure; they are not instructions to bypass consumed admission ledgers. Any future live programme needs a newly approved contract, independently checked equipment availability, a specific safety scope and an explicit author decision.
+\section{Physical and virtual platform}
+The runtime was hosted on the Tb5-tcdu VM, historically identified as \p{oleksandr-vm-high}. The project working tree was \p{/home/ubuntu/tb4}, with early builds under \p{03} and the TS10 campaign under \p{04}. The reported VM profile was Ubuntu 24.04.5 LTS, eight vCPUs and 15 GiB RAM; these are historical project inventory values, not a new hardware inspection. The X310 is external physical equipment accessed from the VM host. Do not confuse the Tb4 architecture identifier with its hosting testbed.
+
+\begin{tabularx}{\textwidth}{@{}p{.31\textwidth}Y@{}}\toprule
+Item & Historical identity or requirement\\\midrule
+USRP & Ettus USRP X310, serial and private address recorded in the original graph and identity pin.\\
+UHD & \p{4.6.0.0+ds1-5.1ubuntu0.24.04.1}; backend requires version prefix 4.6.\\
+RFNoC & \p{0/Replay#0}, ports 0 and 1; static SEP4/SEP5 paths checked.\\
+Replay memory & 1,073,741,824 bytes, word size 8 bytes (observed).\\
+Digital block & 11,520 complex SC16 samples, 46,080 bytes per finite transaction.\\
+FPGA / radio & Existing image retained; no flashing, tuning, antenna operation or active Radio connections. Exact FPGA image build identity is not established by the available graph alone.\\
+Host resources & Final corrective contract: at least 12 GiB free storage; RAM admission 4 GiB; check free inodes, container state and routing before any approved live activity.\\
+Dependencies & Python 3.11+, NumPy, pyzmq, C++ compiler, pkg-config, UHD development libraries, Docker, iproute2, TUN and SCTP support. Historical packages check prerequisites rather than automatically installing them.\\\bottomrule
+\end{tabularx}
+
+The host route to X310 is separate from the isolated Core/RAN networks. The final report records \st{PASS_HOST_ONLY}. Absence of a local competing process is not evidence that another host is not using the shared device. Exclusive access is a human-confirmed prerequisite. The protocol does not qualify a new route, NIC, FPGA or hardware revision.
+\src{E01, E14 and E07, \p{graph.txt}; S07, \p{replay.cpp} and \p{CONTRACT.json}. See the evidence register in Appendix~\ref{app:register}.}
+\section{Logical architecture and network contract}
+\begin{center}
+\begin{tikzpicture}[>=Latex, node distance=8mm, b/.style={draw,rounded corners=2pt,align=center,minimum height=12mm,font=\small}, every path/.style={line width=.65pt}]
+\node[b,minimum width=46mm] (core) {Open5GS Core\\10.254.48.2};
+\node[b,minimum width=46mm,right=13mm of core] (gnb) {Native gNB\\10.254.48.3 / .50.2};
+\node[b,minimum width=46mm,below=20mm of gnb] (bridge) {Host ZMQ bridge\\10.254.50.1};
+\node[b,minimum width=46mm,left=13mm of bridge] (x310) {Physical X310\\Replay ports 0 / 1};
+\node[b,minimum width=46mm,below=20mm of bridge] (ue) {Native srsUE\\10.254.50.3};
+\node[b,minimum width=46mm,left=13mm of ue] (tun) {UE TUN\\10.254.49.2};
+\draw[<->] (core)--node[above,font=\scriptsize]{N2 / N3}(gnb);
+\draw[<->] (gnb)--node[right,font=\scriptsize,align=left]{ZMQ\\2000 / 2101}(bridge);
+\draw[<->] (bridge)--node[above,font=\scriptsize]{SC16}(x310);
+\draw[<->] (bridge)--node[right,font=\scriptsize,align=left]{ZMQ\\2001 / 2100}(ue);
+\draw[<->] (ue)--(tun);
+\end{tikzpicture}
+\end{center}
+\textit{Figure 1.} Logical topology of the final corrective trial. The host bridge performs two directional Replay transactions; the drawing does not represent an RF path. Core and native processes occupy isolated network namespaces, while the hardware route belongs to the host. The TUN path is a user-plane endpoint, not a direct bypass around the gNB.
+
+\begin{tabularx}{\textwidth}{@{}p{.26\textwidth}p{.33\textwidth}Y@{}}\toprule
+Segment & Historical addresses & Function\\\midrule
+Transport & Core 10.254.48.2; gNB 10.254.48.3 & N2 SCTP 38412; N3 UDP 2152.\\
+Digital ZMQ & Host 10.254.50.1; gNB .2; UE .3 & Separate request/reply paths, observed UE prefix /29.\\
+PDU user plane & UPF 10.254.49.1; UE 10.254.49.2 & UE TUN /24; test UL route to UPF.\\
+Device access & Pinned private X310 address & Host-only routing; no UE/Core access to device.\\\bottomrule
+\end{tabularx}
+
+\begin{tabularx}{\textwidth}{@{}p{.12\textwidth}p{.37\textwidth}Y@{}}\toprule
+Direction & Source REP address & Bridge REP address / destination\\\midrule
+DL / 0 & \p{tcp://10.254.50.2:2000} & \p{tcp://10.254.50.1:2100}, requested by UE RX.\\
+UL / 1 & \p{tcp://10.254.50.3:2001} & \p{tcp://10.254.50.1:2101}, requested by gNB RX.\\\bottomrule
+\end{tabularx}
+
+The original radio baseline used direct localhost ZMQ endpoints. The final native configuration replaces only the intended network boundary and pins the resulting configuration hashes. Synthetic bidirectional reachability was checked before the live attempt; it did not itself establish a functioning PHY. Direct gNB--UE ZMQ bypass is not an accepted substitute for the physical Replay path. For a new authorised deployment, check for overlapping routes, duplicate bindings, external default routes in isolated contexts, and accidental direct endpoints before any experiment.
+\src{E12 and E07, \p{REPORT.json}, \p{UE_ROUTE.json}, \p{NG_PROOF.json}; S07, \p{CONTRACT.json}, \p{bridge.py} and \p{RADIO_PINS.json}.}
+\section{Software identity and configuration control}
+The native gNB and srsUE executables are the corrected Action 16 builds, not arbitrary current upstream builds. The integrated Action 18 instrumentation candidate is not the binary qualified by this TS10 trial. The native versions cannot be established solely from a generic upstream release label. Binary SHA256, CMakeCache identity and source paths are retained as the primary identities. The complete source-to-binary build provenance, including the original Git commit of srsUE, remains incomplete.
+
+\begin{tabularx}{\textwidth}{@{}p{.28\textwidth}Y@{}}\toprule
+Artifact & Identity and role\\\midrule
+Native gNB & Action16 corrective Release build; 40,505,432 bytes; ZMQ driver at 11.52 Msamples/s.\\
+Native srsUE & Action16 UE recovery Release build; 15,895,832 bytes; ZMQ, one antenna in historical configuration.\\
+Core & Pinned Open5GS container image and MongoDB image identity, eleven roles; per-binary and per-config pins.\\
+Bridge and Replay & Historical corrective v1 package, separate Python bridge and C++ RFNoC backend.\\
+Core readiness & Integration-ready v1.1 stage followed by final native trial; readiness does not prove native UE admission.\\
+Public Software & DOI 10.5281/zenodo.24588674; curated source archive with redactions, not a drop-in executable release.\\\bottomrule
+\end{tabularx}
+
+The Core roles are MongoDB, NRF, UDR, UDM, AUSF, NSSF, PCF, BSF, SMF, UPF and AMF. Configuration identity includes the ten Core YAML files and the derived gNB/UE configurations. The historic release retains image identities and config hashes in \p{reference_ir/PINS.json}. No subscriber key, authentication secret or raw private configuration is included in this protocol. Reproduction requires authorised access to the original secured artifacts; never reconstruct subscriber credentials from a public archive or commit them to Git.
+
+The observed original binaries, backend and configuration digests are reproduced in Appendix~\ref{app:pins}. The full release archive hashes appear in the accompanying CSV register. A reader must compare the actual original binaries and configurations with these pins before claiming identical deployment. A redacted source or an image tag alone is insufficient.
+\src{S07, \p{RADIO_PINS.json}, \p{reference_ir/PINS.json}; E07, \p{REPORT.json}. Earlier Action 16 and CQ3.3 archives are pinned by the release but not present in the local 15-archive review.}
+\section{Digital transport and time-scaling implementation}
+The native PHY declares a logical sample rate $f_L=11.52\times10^6$ complex samples/s. The bridge target is $f_T=f_L/10=1.152\times10^6$ samples/s per direction. This is a wall-clock pacing mechanism, not a global dilation of all Linux, NAS or RRC timers. Distinguish logical PHY time $n/f_L$ from physical elapsed time recorded by the host.
+
+\subsection{Message processing}
+The bridge is a single event loop owning independent REQ/REP socket state for DL and UL. Each direction holds at most one message and the backend has at most one Replay call in flight. The message is fetched from its native producer when the destination requests it. The received FC32 frame must be nonempty, a multiple of eight bytes and at most 1,048,568 bytes (131,071 complex samples). Non-finite values, unexpected multipart frames, malformed requests and oversized messages are rejected, rather than truncated.
+
+For each real component $x$, the implementation calculates
+\[
+ q=\operatorname{clip}_{[-32768,32767]}\!\left(\operatorname{rint}(32768x)\right),\qquad \hat{x}=q/32768.
+\]
+The clipping counter counts scalar I and Q components outside the representable range after rounding. A complex sample has two components; the clipping fraction is $N_{\rm clip}/(2N_{\rm complex})$. The code splits the quantised stream into blocks of 11,520 complex samples, zero-pads the last block, records/plays the entire block, compares the returned SC16 bytes and removes only the known padding before FC32 reconstruction. Matching SC16 bytes do not imply lossless FC32 conversion or undistorted RF.
+
+\begin{center}
+\begin{tikzpicture}[>=Latex,node distance=4mm, b/.style={draw,rounded corners,align=center,font=\small,minimum width=105mm,minimum height=10mm}]
+\node[b] (a) {Destination REQ $\to$ bridge REQ to native source};
+\node[b,below=of a] (b) {Validate FC32 frame; quantise and count clipped components};
+\node[b,below=of b] (c) {Split and pad SC16 blocks; finite X310 Replay record/play};
+\node[b,below=of c] (d) {Exact readback comparison; remove padding; decode FC32};
+\node[b,below=of d] (e) {Wait for pacing deadline; release REP; record ledger};
+\draw[->] (a)--(b);\draw[->] (b)--(c);\draw[->] (c)--(d);\draw[->] (d)--(e);
+\end{tikzpicture}
+\end{center}
+\textit{Figure 2.} One direction of the bridge. The two state machines interleave finite hardware calls; there is no continuous simultaneous RF streaming.
+
+\subsection{Pacing and admission bounds}
+For message $i$ in direction $p$ with $n_i$ complex samples, the implementation sets the release deadline in nanoseconds to
+\[
+ d_i=\max(t_{\mathrm{request},i},t_{\mathrm{release},i-1})+
+ \left\lceil n_i10^9/f_T\right\rceil.
+\]
+A response is issued only after the payload has been reconstructed and the deadline has elapsed. The bridge does not accelerate subsequent messages to catch up after a stall. Consequently an effective slowdown greater than ten is expected, but must be measured. The 2 s request limit, 180 s bridge limit, 190 s backend limit, 40,000-cycle cap and 720 s global active watchdog are historical corrective contract limits, not measured universal protocol tolerances. At most 3,686,400,000 bytes are allowed for the two padded binary evidence streams together.
+
+The native timer review found a gNB ZMQ timeout parameter of 10 ms, a separate 1,000 ms steady-clock limit, and a srsUE default timeout of 2,000 ms. These candidate source values are not a validated system-wide timing budget. RRC/NAS timers operate in their native implementation contexts. Neither offline compilation nor one successful bounded transaction proves general compatibility for all frames and timers.
+\src{S07 \p{bridge.py}, \p{replay.cpp}, \p{CONTRACT.json}; E10 preparation evidence.}
+\section{Deployment preparation and admission policy}
+This section is a deployment contract, not permission to operate shared hardware. The historical campaign consumed all five UE attempts, including the fifth exception. Do not rerun its active controller, remove its one-time markers or reset the attempt counter. A future campaign must establish a new, separately approved scope. The same requirement applies to changing PRB, FPGA images, RF paths and privileged containers.
+
+\begin{longtable}{@{}p{.30\textwidth}p{.65\textwidth}@{}}\toprule
+Gate & Required checks before an authorised future operation\\\midrule\endhead
+G0: authority & Explicit author decision, site permission and exclusive X310 reservation across hosts; RF prohibited. Confirm exact experiment objective and stop rule.\\
+G1: historical identity & Verify release archive and manifest, binary and configuration pins, prior evidence and admission markers. Abort on mismatch; no silent substitution.\\
+G2: host health & Check UTC timezone, local monotonic clock contract, storage and inodes, RAM, TUN and SCTP availability, Docker inventory and exact route ownership. No clock changes or automatic package installation.\\
+G3: isolation & Ensure newly created experiment-owned networks, anchors, volumes and container identities do not overlap existing services. Bind and route checks must be limited to intended interfaces.\\
+G4: Core readiness & Verify subscriber profile in the new database only, NF registration, PFCP, N2 SCTP and N3 GTP-U listeners, UPF TUN address and stability interval. No credentials in shared evidence.\\
+G5: transport & Verify only the intended ZMQ endpoints, backend identity, Replay-only active graph, known digital message bounds and pre-UE UDP receiver bind. No RF activation.\\
+G6: native admission & Re-evaluate risk and obtain separate author approval after the preflight report. A successful G4/G5 does not grant G6. Historical series is closed.\\
+G7: stop and evidence & Confirm bounded watchdog, owned-resource cleanup and preservation plan; capture logs and manifests even on partial or failed outcome.\\\bottomrule
+\end{longtable}
+
+A passive availability check can differ from a capability probe: an initial integration-ready attempt failed with \st{TUN_OR_SCTP_UNAVAILABLE}. A subsequent socket creation established SCTP availability and the integration-ready trial succeeded. This is a historical correction, not a reason to assume all future hosts have the same kernel capabilities.
+
+For read-only review of the original package, the following commands can be used on a separate authorised working copy. Do not invoke the live controller in the closed campaign.
+\begin{lstlisting}[language=bash]
+sha256sum SCI_ORAN_TB4_MVP_M2S2B_FINAL_CORRECTIVE_v1.zip
+unzip -tq SCI_ORAN_TB4_MVP_M2S2B_FINAL_CORRECTIVE_v1.zip
+# In a separately extracted original release:
+sha256sum -c SHA256SUMS.txt
+# Review CONTRACT.json and README_RU.md; no live execution.
+\end{lstlisting}
+The original preflight was not completely non-mutating: its separately authorised prior-empty-network cleanup could remove a verified, empty, experiment-owned network, and the SCTP probe could load a kernel module. This distinction must be retained. No indiscriminate \p{docker prune}, deletion of existing user data, global network flush or reuse of consumed markers is permitted.
+\section{Historical implementation and launch sequence}
+\subsection{From software baseline to digital hardware}
+Action 16 qualified a native software-only ZMQ baseline after a corrective gNB build. Action 17 investigated digital X310 integration; the original end-to-end status remained open partial. Earlier Action 18 work encountered Core readiness, subscription/authentication and instrumentation limitations. The later CQ3.3 hybrid run established registration and a PDU session retrospectively, but not a qualified UDP transfer. These antecedents are relevant to the deployment lineage. Their full original archives are not within the 15-archive corpus reviewed here, so they are not independently requalified in this protocol.
+
+The 26 November campaign proceeded through independently bounded steps: sequential Replay qualification (M1), feasibility review (M2A), bidirectional exchange (M2-S1), autonomous pacing in mock (M2-S2-A), sustained synthetic hardware exchange (M2-S2-H), native preflight, isolated Core/gNB readiness, final preparation, and two native live sessions. Negative gates and preparation-only statuses must remain distinguishable from successful hardware or native trials.
+\input{appendices/campaign.tex}
+\subsection{Historical corrective trial}
+The final corrective release fixed an absent packet-agent CLI dispatch found in the first native live trial. It added real loopback send/receive self-testing, verified production receiver bindings before UE start, requested UE stop before bridge drain and made the final clock check independent of UDP success. It did not change PHY rate, amplitude scale, PRB allocation or native timers. The preflight (E06) passed 21 tests and a 100/100 loopback check; the author then separately admitted one exceptional fifth attempt.
+
+The controller historically followed this sequence:
+\begin{enumerate}
+\item Start new isolated Core roles and verify the subscriber profile, NF registrations, stability and N2/N3/PFCP/TUN readiness. Check initial clock identity.
+\item Start the bounded hardware bridge and verify its backend-ready state and Replay-only graph. Start the pinned gNB in its intended namespace.
+\item Confirm NG Setup, the pre-UE receiver bind and the native admission conditions. Consume the unique fifth UE marker before the single UE request.
+\item Require RRC connected, authentication, registration complete, successful PDU establishment and the expected TUN route. The controller admits UL UDP only after these gates.
+\item Send the fixed test workload, capture receiver payloads and N3 packets, validate sequence and nonce, and collect hardware ledgers during the controller UDP window.
+\item Collect final clock identities, request UE stop, drain the bridge, stop remaining owned components, verify quiescence, clean up only owned networks and preserve historical material.
+\end{enumerate}
+The final corrective run began at 19:59:38.846246 UTC and ended at 20:05:22.800407 UTC on 26 November (343.954 s). It used one UE start request and one X310 access. The original final verdict was PARTIAL because strict graceful stop was not satisfied. The chronology describes the historical run; a new live operation is not authorised.
+\src{E06, E07; S07 \p{run_final_live.py}, \p{corrective_support.py}, \p{reference_ir/packet_agent.py}.}
+\section{Core and native control-plane qualification}
+The integration-ready v1.1 run at 18:27 UTC established the Core and gNB without starting UE or contacting X310. Eleven Core components were alive and eight NFs had matching registered profiles. A 36.615 s reported stability observation and NG Setup/SCTP evidence qualified the isolated Core/gNB stage only. The final corrective report records another stable Core interval of 36.544 s, including eleven successful polls, matching subscriber profiles, verified UDR credentials (without disclosure), and listeners for N2/N3/N4. Core readiness and native UE registration are separate acceptance claims.
+
+\begin{tabularx}{\textwidth}{@{}p{.35\textwidth}Y@{}}\toprule
+Observation (UTC, 26 November) & Evidence from final corrective trial\\\midrule
+20:03:41.977445 & gNB NGSetupRequest. AMF accepted N2 SCTP.\\
+20:03:41.987303 & gNB NGSetupResponse; procedure finished successfully.\\
+20:03:48.087 (AMF log) & Registration request.\\
+20:03:48.160615 & UE network authentication successful; RRC Connected marker retained.\\
+20:03:49.298339 & UE Registration Complete sent.\\
+20:03:49.564 (AMF log) & AMF Registration complete.\\
+PDU & UE marker: PDU Session Establishment successful; IP 10.254.49.2.\\
+TUN route & Destination 10.254.49.1 via tun\_srsue with source 10.254.49.2.\\\bottomrule
+\end{tabularx}
+The timestamps are recorded local UTC labels rather than calibrated absolute cross-host delays. The NG proof includes both gNB and AMF log excerpts and established SCTP endpoints. Registration is corroborated by the UE and AMF; the PDU marker and TUN route are subsequently corroborated by captured inner UDP packets on N3. The retained excerpts are sufficient for these bounded claims, not a complete protocol trace or an independent authentication security audit.
+\src{E12, E07, \p{NG_PROOF.json}, \p{REGISTRATION_PROOF.json}, \p{PDU_PROOF.json}, \p{UE_ROUTE.json} and \p{REPORT.json}.}
+\section{User-plane evidence and independent packet audit}
+The final test workload is 100 UDP datagrams of 256 payload bytes sent at a nominal 20 packets/s (40.96 kbit/s of payload). This is a small functional probe, not a capacity test. The UDP agent targets the UPF TUN address and the receiver captures both application payloads and N3 GTP-U packets. The nonce and sequence encoding allow independent identity checks. The prior FINAL LIVE run did not execute the UDP workload because the receiver was not ready; it cannot be counted as a second successful packet trial.
+
+\begin{tabularx}{\textwidth}{@{}p{.44\textwidth}Y@{}}\toprule
+Metric & Independently checked result\\\midrule
+Sent / received / N3 packets & 100 / 100 / 100\\
+Unique sequence numbers & 0--99, complete; no duplicate in either capture\\
+Payload bytes & 25,600 B\\
+UDP deficit & 0 datagrams (bounded session)\\
+Outer IPv4 & 10.254.48.3 $\to$ 10.254.48.2; GTP-U destination UDP 2152\\
+Inner IPv4 / UDP & 10.254.49.2:45001 $\to$ 10.254.49.1:45000\\
+GTP-U & Version 1, message type 255; TEID 1810; extension headers parsed\\
+First-to-last send interval & 4.950036660 s\\
+First-to-last receive interval & 4.882617125 s\\
+Receiver observation window & 20.127282332 s\\
+Hardware responses in controller UDP interval & 1,767 DL and 1,956 UL (controller window includes waiting; not packet-flow duration)\\\bottomrule
+\end{tabularx}
+
+For each packet, the read-only audit decodes the stored raw outer IPv4/UDP and GTP-U header, follows optional extension headers, decodes the inner IPv4/UDP packet, and checks source, destination, ports, sequence uniqueness and exact payload. It reconstructs the expected 256-byte payload from the original nonce and sequence; application-received bytes and N3 payloads must be identical. This proves the bounded UL test path rather than mere reception of traffic on an unrelated interface. It does not prove that every individual I/Q frame can be associated with one specific UDP datagram, nor does it establish DL user-plane throughput.
+
+\src{E07 \p{UDP_TX.json}, \p{UDP_RX.json}, \p{ledger.tsv}; independently reproduced by \p{evidence-index/analyse_evidence.py}; results in \p{udp_verification.json}.}
+\section{Hardware evidence and quantitative performance}
+The original native and synthetic ledgers were reprocessed from their source archives. For each direction the rate denominator is the interval from the earliest request to the latest release in that direction; RTT is release minus request. Quantiles are linearly interpolated on sorted observed RTT values. These are request-response intervals including queueing, pacing and hardware work, not RF or one-way link delay.
+
+\clearpage
+\input{appendices/statistics.tex}
+The native corrective run delivered 66,286,392 useful complex samples across 5,558 replies and 5,790 finite Replay cycles. The total padded SC16 bytes written per stream were 266,803,200. The two directions had nearly equal useful sample totals: 33,143,340 DL and 33,143,052 UL. The maximum cumulative released-sample skew was 40,170 samples (3.487 ms on the logical sample clock), and the final signed difference was 288 samples (25 microseconds logical). This is a count-domain skew, not measured RF synchronisation.
+
+The recorded hardware graph contains exactly four active streamer--Replay edges; static Radio/DUC/DDC entries exist but are not active in this graph. The backend uses finite play commands, checks record fullness, readback lengths and metadata, and compares every returned padded block with the transmitted block. The final report records identical SHA256 digests for the complete input/readback SC16 streams. Those native binary streams are retained privately on the VM and are \emph{not} available for independent byte-by-byte comparison here. The native ledger and digest consistency are verified; full native I/Q data are not reconstructed from the hash.
+
+Synthetic hardware data and native sessions have different message distributions and durations. Their comparative statistics are descriptive, not a matched benchmark. Observations within one session are dependent, and thousands of Replay cycles must not be represented as thousands of independent whole-system replications. Final native UL clipping increased from 4.095\% to 6.687\% of scalar components; this is a material limitation for subsequent physical-layer and queueing studies. The current trial demonstrates successful bounded protocol communication despite that clipping; it does not qualify modulation fidelity, BLER, EVM or channel characteristics.
+\src{E14, E09, E07, \p{ledger.tsv}, \p{chunks.tsv}, \p{hardware_cycles.tsv}; independently recomputed CSV and JSON in the accompanying evidence-index.}
+\section{Clock and observability contract}
+The author approved LOCAL\_MONOTONIC for the single-VM experiment. UTC labels remain mandatory for archival traceability, but NTP synchronisation is informational rather than a hard admission condition in this specific contract. Initial and final checks require a common boot identity, equal time-namespace offsets, process identity binding and continuity. The final corrective run records UTC and NTP not synchronised, with \st{PASS_LOCAL_MONOTONIC}. Namespace identities can differ while their offsets are equal; a namespace name alone is not sufficient.
+
+The final clock audit was performed before shutdown independently of the UDP outcome. The historical clock decision does not qualify absolute timestamps, cross-host one-way latency or the accuracy of the underlying physical oscillator. Do not change the host clock to make a gate pass. Any future distributed measurement requires a new time-domain contract and calibration.
+
+For subsequent scientific work the native queue must be measured in bytes, $Q_{\mathrm{bytes}}(t)$, with explicit source counter semantics and sampling clock. Datagram equivalents, if used, are derived via a declared payload-size conversion and are not measured datagrams. PRB-time in wall-clock and logical-time units must be distinguished; a tenfold target rate does not justify automatically dividing all elapsed times by ten. The present workload was not designed to identify RLC service/arrival dynamics or queue regions R1/R2/R3. No PRB action was executed in the TS10 qualification.
+\src{S07, \p{reference_ir/CLOCK_POLICY.json}, \p{reference_ir/local_clock.py}; E07 \p{REPORT.json}, clock and clock-contract objects.}
+\section{Shutdown, ownership and retrospective causal analysis}
+\subsection{Observed final shutdown}
+The corrective controller requested UE termination with SIGINT before stopping the bridge; it did not wait for UE completion before initiating bridge drain. The bridge completed with exit code zero, both direction states empty and no outstanding accepted messages. The hardware backend returned zero and observed five probes per port with stable record/play positions, zero RX count and RX timeout. This is quiescence in the observed graph and interval, not a permanent hardware guarantee.
+
+\begin{tabularx}{\textwidth}{@{}p{.34\textwidth}Y@{}}\toprule
+Component & Observed outcome (final corrective)\\\midrule
+gNB / sender / receiver & Exit 0; identity and process/group absence confirmed.\\
+srsUE & SIGINT requested; exit $-9$ after 5.175554 s; wrapper 5; process and group absent. No controller SIGKILL was recorded.\\
+Core & All eleven roles stopped, exit 0; no OOM flags reported.\\
+Namespace anchors & Exit 137, stopped; no OOM flags; owned-network cleanup PASS. These are not graceful anchor exits.\\
+Replay & Backend exit 0; five quiet observations per port; no pending messages.\\
+History & \st{PASS_OBSERVED} preservation check; no original data deletion.\\
+Original safe stop & \st{NOT_PROVEN}; native graceful stop criterion not met.\\\bottomrule
+\end{tabularx}
+
+The strict controller requires native stop statuses, anchor cleanup and Core cleanup to pass, along with bridge and hardware checks. It consequently retains \st{PARTIAL_FINAL_LIVE}. The empty issues array does not supersede the explicit failed safe-stop condition. A new retrospective category for operational stop must not rewrite this verdict.
+\subsection{Five-second watchdog}
+The 27 November retrospective archive (E15) contains source extracts, binary and CMakeCache pins, and event hashes derived from retained historical logs. The file \p{lib/src/support/signal_handler.cc} contains a SIGALRM case that prints a forced-exit message, calls emergency cleanup handlers and raises SIGKILL. Its termination branch calls the registered user handler, prints a stopping message and arms an alarm. \p{srsue/src/main.cc} registers this handler. Symbols for alarm and raise were found in the pinned binary. The retrospective source tree Git commit could not be obtained; full source-to-binary identity remains unproven.
+
+The two log-line digests match independently calculated SHA256 values of these exact strings (without newline):
+\begin{lstlisting}
+Stopping ..
+Couldn't stop after 5s. Forcing exit.
+\end{lstlisting}
+Both historical live sessions had these two matched events. Together with exit $-9$, the final 5.176 s interval, and the source branch calling raise(SIGKILL), the internal watchdog is strongly corroborated as the cause of the observed forced exit. This is not a direct signal-sender or system-call trace. The original retrospective collection field remains \st{NOT_PROVEN}; the analytical conclusion is \st{STRONGLY_CORROBORATED}. Absence of relevant OOM evidence in the collected kernel windows does not exclude every external signal source. Why the native process could not exit in five seconds is unresolved. Bridge interruption and time dilation are hypotheses, not established causes.
+
+\begin{tabularx}{\textwidth}{@{}p{.30\textwidth}Y@{}}\toprule
+Shutdown class & Qualification\\\midrule
+S1 Graceful shutdown & Not qualified for srsUE. A clean return and process/group absence are required for this class.\\
+S2 Application watchdog & Observed, strongly corroborated; final operational termination and owned-resource cleanup pass with limitations. Not a graceful-stop equivalent.\\
+S3 External emergency stop & Not separately qualified for the complete system. Requires a new approved procedure and specific ownership checks.\\\bottomrule
+\end{tabularx}
+A future procedure must retain the original graceful-stop criterion unless a new acceptance contract is explicitly approved in advance. It must distinguish requested signals, process return codes, process identity, group absence, hardware quiescence and owned-network cleanup. Do not repeatedly start the system in order to obtain a preferred retrospective verdict.
+\src{E07 and E09 native reports; E15 \p{REPORT.json}, \p{SOURCE_REVIEW.json}; S07 \p{run_final_live.py} and \p{reference_ir/hybrid_runtime.py}.}
+\section{Troubleshooting and operational limits}
+The following decision table documents the known failure modes and a future engineering response. It does not instruct an operator to repeat the closed campaign. For all failures preserve the first evidence and record the actual stop state; make a new admission decision only where independently authorised.
+\begin{longtable}{@{}p{.31\textwidth}p{.64\textwidth}@{}}\toprule
+Observed or possible condition & Required interpretation and bounded response\\\midrule\endhead
+Core readiness failure & Inspect retained NRF/NF process logs and registration evidence; an exited NRF, missing listener or registration mismatch prevents native admission. Do not infer a MongoDB replacement is required.\\
+TUN/SCTP unavailable & A passive module check may be incomplete. Qualify capabilities within authorised scope; do not change system configuration automatically.\\
+Route or port overlap & No-go. Identify ownership and select an approved isolated topology. Do not remove unrelated networks.\\
+Registration false negative & Compare UE, AMF and original logs; handle ANSI formatting; do not treat parser failure as proof of protocol failure.\\
+Receiver not ready & Check packet-agent CLI, loopback tests and production receiver bindings. Without positive admission no UDP result can be claimed.\\
+Oversized/nonfinite I/Q & Fail closed. Do not silently truncate, alter gain or change PHY rate to force a pass.\\
+Unexpected RFNoC graph & No-go for hardware. Require exactly intended active Replay edges and explicit exclusivity. Static Radio edges are not permission to activate them.\\
+High clipping / RTT tail & Retain measured distribution and clipping denominator. A new calibration study may be required before load experiments.\\
+UE watchdog exit & Preserve return code and logs; assess process absence and quiescence independently; graceful stop remains not qualified.\\
+Disk/inode exhaustion & Stop before admission or close bounded session with partial evidence. No automatic deletion or Docker prune.\\
+Incomplete evidence & Preserve archive and manifest; distinguish reported results, independently checked bytes and unavailable originals.\\\bottomrule
+\end{longtable}
+\section{Comparative deployment: Tb3 and Tb4}
+\begin{tabularx}{\textwidth}{@{}p{.26\textwidth}YY@{}}\toprule
+Property & Tb3-VNTU & Tb4-TS10\\\midrule
+Radio path & Software ZMQ & ZMQ--physical X310 Replay--ZMQ\\
+Core/RAN & Historical BASE-05 plus later FlexRIC/R6 & Isolated native Core/gNB/srsUE, no RIC qualification\\
+Time base & Native software execution; historical Tb3 contracts & Target 10-fold scaling; LOCAL\_MONOTONIC\\
+PRB actuation & R03 historical PASS (13/52), documented & Not qualified in this campaign\\
+Scientific identification & Local T1 ARX1 validated historically, T2 limited & Not qualified\\
+RLC / PI & Later results require separate evidence adjudication & Not qualified\\
+Lifecycle & R6-G historical STOPPED\_CLEAN & S2 observed; graceful srsUE not qualified\\
+Evidence review & 119 documents, 243 source blobs; 192 selected primary files unavailable & 15 original archives; 309 manifest entries verified; native raw I/Q private\\
+Scope & Software research baseline & Bounded digital hardware UL proof-of-concept\\\bottomrule
+\end{tabularx}
+This comparison is architectural and evidence-aware. Tb3 measurements at high UDP load and Tb4 at 40.96 kbit/s nominal test payload are not a controlled throughput comparison. It is not valid to infer that either architecture is faster, more accurate or more reliable in a matched scientific experiment from these results. The independent Tb3 deployment review was completed with limitations (commit \p{264a28e}, author console evidence). A later matched comparison should preserve payload, PRB, counter semantics, sampling clocks, controller objectives, and explicitly account for quantisation and time scaling.
+\section{Evidence retention, reproducibility and acceptance}
+The evidence corpus comprises 15 original TAR.GZ archives and 16 historical ZIP releases. The accompanying read-only Python audit has been rerun on these exact originals, checking 309 manifest entries, recomputing the six directional statistics rows, decoding 100/100 UDP/GTP-U packets and checking the two retrospective watchdog messages in both runs. Release ZIP integrity and SHA256 values were recomputed. These checks do not give independent access to omitted native raw logs, I/Q streams, binaries or earlier Action 16/17/CQ3.3 evidence. The complete hash register retains original identifiers and verdicts. Private configuration artifacts remain on their authorised hosts.
+
+The public Dataset (DOI 10.5281/zenodo.24588701) includes measurement tables and packet evidence; a full synthetic I/Q build option was prepared. The exact published choice of compact versus expanded Dataset was not independently inspected for this protocol. The public Software is a disclosure-reviewed historical source collection, not the original live distribution. For exact reproduction the original private release archives, earlier pinned evidence, container images, native binaries and local settings are required. The protocol includes identities and procedural dependencies, not a standalone installation image or secret material. Appendix~\ref{app:reconstruction} specifies the offline reconstruction boundary.
+
+\begin{lstlisting}[language=bash]
+# From the protocol source directory; read-only audit.
+python3 evidence-index/analyse_evidence.py /path/to/originals /path/to/new-audit
+# Use a directory containing only the 15 evidence TAR.GZ and
+# 16 historical release ZIPs named in the CSV registers.
+make
+\end{lstlisting}
+The auditor does not execute experimental components, access X310 or connect to external hosts. It reads archive members without extracting them to the experimental filesystem. Use sufficient memory/disk and keep original archives immutable. The reproduced CSV/JSON outputs may be compared with the supplied evidence-index. Manifest integrity is not by itself proof of the truth of every recorded observation.
+\input{appendices/qualification.tex}
+\section{Future experimental admission and conclusions}
+The scientific purpose of a future M3 programme is to qualify measurement and control on the digital hardware path, not to repeat the closed deployment experiment. Before any M3 active admission, address the I/Q clipping and timing limitations, establish native DRB1 queue counter semantics, verify PRB actuation/readback and independently qualify the stop procedure. The scientific control objective remains zero UDP deficit per session, minimisation of PRB-time, and a controlled measurable queue within R2. R1 is no formed queue, R2 measurable queue without loss within the specified QoS, R3 confirmed overload/loss or QoS violation. Initial probing and safe step sizes are required; no policy parameters have been qualified on Tb4 in this work.
+
+Tb4-TS10 is functionally demonstrated for a bounded native uplink using a physical digital Replay path. The original experimental campaign is closed partial because the strict graceful-stop requirement failed. The final operational stop is separately supported by observed process termination, hardware quiescence and cleanup, with the internal five-second srsUE watchdog strongly corroborated retrospectively. These distinct results support an evidence-led deployment protocol without overstating universal reproducibility or readiness for a new experiment.
+
+This revision is prepared for IV.2 documentary review. It does not assign final approval to the document itself, does not certify new infrastructure, and does not grant active-operation authority. All five historical UE attempts remain consumed. Future TS5, TS2, RT or M3 modes require their own admission and qualification.
+\section{Scientific and technical references}
+\begin{enumerate}
+\item O. Khoshaba, \emph{Evidence-led Validation of a Time-scaled Digital Hardware-in-the-loop 5G Testbed Using USRP X310: Architecture, Experimental Results and Limitations}, preprint, \href{https://doi.org/10.5281/zenodo.24588715}{10.5281/zenodo.24588715}.
+\item O. Khoshaba, Tb4-TS10 software, \href{https://doi.org/10.5281/zenodo.24588674}{10.5281/zenodo.24588674}.
+\item O. Khoshaba, Tb4-TS10 dataset, \href{https://doi.org/10.5281/zenodo.24588701}{10.5281/zenodo.24588701}.
+\item Tb3 research records, \href{https://doi.org/10.5281/zenodo.23888187}{10.5281/zenodo.23888187}; \href{https://doi.org/10.5281/zenodo.24036364}{10.5281/zenodo.24036364}; comparative and attempts records \href{https://doi.org/10.5281/zenodo.24135168}{10.5281/zenodo.24135168}, \href{https://doi.org/10.5281/zenodo.24133074}{10.5281/zenodo.24133074}.
+\item Sci-O-RAN, Deployment Protocol I -- Tb3-VNTU, v1.0 and III.4 review, private Git documentation checkpoint \p{264a28e}.
+\item Original experiment source and evidence archives, Appendix~\ref{app:register}; specific files are identified throughout this protocol.
+\end{enumerate}
+The Zenodo identifiers and completion of publication were supplied by the author; the live record contents have not been re-queried in this preparation.
+\appendix
+\clearpage
+\section{Original evidence and software register}\label{app:register}
+The E and S numbers are local protocol indices, ordered by the archive file names in the machine-readable registers. They are not a replacement for the original Action numbers. Every row in the CSV carries the full SHA256 and byte count. The historical report status is preserved verbatim in the evidence register; no sorting implies chronological priority.
+\input{appendices/register.tex}
+\section{Identity and configuration pins}\label{app:pins}
+The following pins are extracted from E07 and S07, not new measurements of the current VM. The JSON companion includes the original contract limits, clock policy, historical artifact identities and redaction-free hashes; it excludes subscriber secrets and raw configuration files.
+\input{appendices/pins.tex}
+\section{Historical source and verification map}
+\begin{longtable}{@{}p{.40\textwidth}p{.55\textwidth}@{}}\toprule
+Original S07 member & Function and use in this document\\\midrule\endhead
+\p{CONTRACT.json} & Frame cap, pacing target, watchdogs and one-time policy.\\
+\p{RADIO_PINS.json} & Original Action 16 radio configuration hashes and native build identity.\\
+\p{bridge.py} & ZMQ state machines, quantisation, finite chunking and release pacing.\\
+\p{replay.cpp} & UHD identity and static/active graph checks, finite Replay and quiet probes.\\
+\p{run_final_live.py} & Historical admission, controller sequence, original strict verdict.\\
+\p{run_final_prepare.py} & Preparation-only source review and backend compilation.\\
+\p{corrective_support.py} & Gate binding, prior network ownership and final clock checks.\\
+\p{reference_ir/core_helpers.py} & Core component helpers.\\
+\p{reference_ir/PINS.json} & Core image, binaries, configuration pins and historical evidence references.\\
+\p{reference_ir/hybrid_runtime.py} & Native process lifecycle and isolated deployment.\\
+\p{reference_ir/packet_agent.py} & UDP send/receive, GTP-U capture and fixed CLI.\\
+\p{reference_ir/CLOCK_POLICY.json} & Historical author-approved local clock scope.\\
+\p{test_boundary.py}, \p{test_corrective.py}, \p{test_final.py}, \p{test_live.py} & Offline contract tests; not new live validation.\\\bottomrule
+\end{longtable}
+\clearpage
+\section{Evidence file map for the final native session}
+\begin{longtable}{@{}p{.36\textwidth}p{.59\textwidth}@{}}\toprule
+E07 member & Primary content and interpretation\\\midrule\endhead
+\p{REPORT.json} & Original status, phase, authority, timing, Core readiness, stop and identity pins.\\
+\p{NG_PROOF.json} & Corroborating NG Setup and SCTP excerpts.\\
+\p{REGISTRATION_PROOF.json} & UE/AMF registration markers.\\
+\p{PDU_PROOF.json}, \p{UE_ROUTE.json} & PDU IP and TUN route.\\
+\p{UDP_TX.json}, \p{UDP_RX.json} & Test sequence, payload and raw N3 data; independent packet decoding.\\
+\p{ledger.tsv}, \p{chunks.tsv} & Request/release timing, useful bytes, sample counts and clipping.\\
+\p{hardware_cycles.tsv} & Finite record/play/readback lengths and timings.\\
+\p{graph.txt} & Device and active/static graph identity.\\
+\p{quiescence.tsv} & Five quiet observations per direction.\\
+\p{backend_status.txt}, \p{status.json} & Completion, exit status and pending state.\\
+\p{MANIFEST.sha256} & Integrity of all fourteen retained members.\\\bottomrule
+\end{longtable}
+Final native raw input/readback streams and full logs were not supplied. The observed hashes are retained in the identity appendix. Do not represent their absence as independently proven equality of the unexported bytes.
+\section{Reconstruction checklist and historical command record}\label{app:reconstruction}
+The following record assists an authorised engineer in reconstructing the original deployment on paper or in an isolated offline environment. It is not a new admission. The historical working directory was \p{/home/ubuntu/tb4/04}; the original corrective release was \p{SCI_ORAN_TB4_MVP_M2S2B_FINAL_CORRECTIVE_v1.zip}. The two native executables were built and stored under \p{/home/ubuntu/tb4/03}. The original release and its own manifest must be checked separately from this protocol package.
+
+\begin{longtable}{@{}p{.30\textwidth}p{.65\textwidth}@{}}\toprule
+Reconstruction item & Requirement and evidence\\\midrule\endhead
+Original runtime inputs & Obtain the pinned Action 16 and CQ3.3 archives and secured Core templates; locate the earlier integration-ready and final-preparation evidence. Use the exact immutable artifact identifiers in \p{identity-pins.json} and S07.\\
+Native builds & Verify executable and CMakeCache SHA256 before substituting anything. An independent rebuild must record source commit, patches, toolchain and resulting binary identities. The current document does not establish that rebuild identity.\\
+Core & Retain the pinned image identity, native Core binaries and MongoDB profile. Use a fresh experiment-owned volume and verified subscriber data, not a modification to a pre-existing database. Verify AMF/N2, SMF/UPF PFCP, UPF/N3 and TUN in the new namespace.\\
+Network & Derive the isolated transport and ZMQ configuration from the original baseline; compare the final hashes; the exact final config bytes are not distributed here. Review ownership, endpoint bindings and routes; prohibit a direct digital bypass.\\
+Replay & Review the UHD 4.6 dependency, pinned backend and Replay-only graph. Compile in an offline build directory without executing the binary or contacting hardware.\\
+Evidence & Reserve output space and retain manifests, report, ledgers, packet bytes, graph and quiescence. Keep raw private data in authorised storage, not Git.\\
+Admission & Closed. No new UE or X310 action can be inferred from any of the above checks. A future programme needs a separately approved controller and new admission contract.\\\bottomrule
+\end{longtable}
+
+For source review only, the historical preparation compiler invocation (S07, \p{run_final_prepare.py}) can be reproduced in a separate empty build directory with the original source and UHD headers available. Compilation does not access the X310. The resulting digest must be recorded, not assumed equal to the prior executable.
+\begin{lstlisting}[language=bash]
+# Offline compiler invocation, transcribed from source.
+# Run only in a separate build directory; do not execute output.
+pkg-config --modversion uhd
+# Original source: replay.cpp; output name chosen locally.
+g++ -std=c++17 -O2 -Wall -Wextra -pthread -DM1_UHD \
+  /path/to/original/replay.cpp -o ./hardware_backend \
+  $(pkg-config --cflags --libs uhd)
+sha256sum ./hardware_backend
+\end{lstlisting}
+The historical final active entry point was \p{run_final_live.py}. Its required flags were \p{--live}, \p{--gate-report}, \p{--gate-sha256}, \p{--authorize-one-ue}, \p{--authorize-isolated-core-gnb}, \p{--authorize-isolated-privileges}, \p{--authorize-x310}, \p{--exclusive-confirmed}, \p{--accept-frame-timer-risk} and \p{--authorize-fifth-ue-exception}. The preflight gate was E06; the fifth-attempt authority was consumed in E07. These names document the historical interface only. No reusable live command, valid current gate or new authority is supplied. In particular, do not delete the two corrective one-time marker files or modify prior ledgers. The earlier gate report and active report identities are retained as evidence, not reusable tokens.
+
+For an independent offline review, the operator can check the original 15 evidence archives, 16 release archives and this documentation package using the included auditor and SHA256 manifests. If an exact secured artifact is not available, report that fact as a reproduction limitation; do not synthesise its replacement and present it as an original.
+\end{document}

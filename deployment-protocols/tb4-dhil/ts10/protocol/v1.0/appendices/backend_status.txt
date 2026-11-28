@@ -1,0 +1,4 @@
+mode=hardware
+complete=1
+quiet_observed=1
+cycles=5790

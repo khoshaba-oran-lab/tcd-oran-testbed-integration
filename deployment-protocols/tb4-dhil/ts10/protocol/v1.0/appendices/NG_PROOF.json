@@ -1,0 +1,23 @@
+{
+  "amf": [
+    "2026-11-26T20:03:41.977508095Z 11/26 20:03:41.977: [amf] INFO: gNB-N2 accepted[10.254.48.3]:51131 in ng-path module (../src/amf/ngap-sctp.c:113)",
+    "2026-11-26T20:03:41.977532336Z 11/26 20:03:41.977: [amf] INFO: gNB-N2 accepted[10.254.48.3] in master_sm module (../src/amf/amf-sm.c:741)"
+  ],
+  "gnb": [
+    "2026-11-26T20:03:41.977423 [NGAP    ] [D] \"NG Setup Procedure\" started...",
+    "2026-11-26T20:03:41.977445 [NGAP    ] [I] Tx PDU: NGSetupRequest",
+    "      \"NGSetupRequest\": {",
+    "2026-11-26T20:03:41.987303 [NGAP    ] [I] Rx PDU: NGSetupResponse",
+    "      \"NGSetupResponse\": {",
+    "2026-11-26T20:03:41.987309 [NGAP    ] [D] \"NG Setup Procedure\" finished successfully"
+  ],
+  "raw_log_sha256": {
+    "amf": "92c91f18b51306a1b5f8882c8449790c14edfeb97c066413d1f710e52332b346",
+    "gnb": "7a54fa6db969791a487ec108ff66059226d1dc2f778dfbb152ed35b3565dede2",
+    "sctp": "13511401b7370603c155bbb59cc515b43c7b9e0e862cda93e9919e8d22fa87b1"
+  },
+  "sctp": [
+    "ESTAB    0      0           10.254.48.2:38412 10.254.48.3:51131",
+    "`- ESTAB 0      0      10.254.48.2%eth0:38412 10.254.48.3:51131"
+  ]
+}

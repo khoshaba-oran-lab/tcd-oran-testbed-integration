@@ -1,0 +1,12 @@
+{
+  "amf": [
+    "2026-11-26T20:03:48.088094266Z 11/26 20:03:48.087: [gmm] INFO: Registration request (../src/amf/gmm-sm.c:1165)",
+    "2026-11-26T20:03:49.564386645Z 11/26 20:03:49.564: [gmm] INFO: [imsi-[REDACTED]] Registration complete (../src/amf/gmm-sm.c:2146)"
+  ],
+  "ue": [
+    "RRC Connected",
+    "2026-11-26T20:03:48.160615 [NAS5G  ] [I] Network authentication successful",
+    "2026-11-26T20:03:48.160617 [NAS5G  ] [I] Sending Authentication Response",
+    "2026-11-26T20:03:49.298339 [NAS5G  ] [I] Sending Registration Complete"
+  ]
+}

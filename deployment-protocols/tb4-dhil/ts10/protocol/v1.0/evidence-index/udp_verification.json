@@ -1,0 +1,14 @@
+{
+  "tx": 100,
+  "rx": 100,
+  "gtpu": 100,
+  "deficit": 0,
+  "duplicates": 0,
+  "payload_bytes": 25600,
+  "teids": [
+    1810
+  ],
+  "tx_first_to_last_s": 4.95003666,
+  "rx_first_to_last_s": 4.882617125,
+  "receiver_window_s": 20.127282332
+}

@@ -1,0 +1,198 @@
+{
+  "release_archive_sha256": "ec5ca050cce3c2b5a979fba4d4c4be5093196697a0a7505b974c9ac415f56c8d",
+  "report_sha256": "5612b4f77f5c07621081f0063923bd55a85cb2214a279ae4b027f777d6ede4a8",
+  "release_manifest_sha256": "b565d15d8926cb91cf7dedbded7a25534189a49e2d1f8263dc66ed84e76053a8",
+  "native_binaries": [
+    {
+      "path": "/home/ubuntu/tb4/03/ACTION16_CORRECTIVE_BUILD_20261121T161333Z_694c33eb/build/apps/gnb/gnb",
+      "sha256": "264bf69506bd89cb79afd19b2b19d7d81ce1ec93e897f090d2e62039df445085",
+      "bytes": 40505432,
+      "cmake_cache_sha256": "64d02bb397441cc62b7c341870f260d78a35382da552a5ad06a8a418cb0f988b",
+      "cmake_fields": [
+        "CMAKE_BUILD_TYPE:STRING=Release",
+        "CMAKE_PROJECT_NAME:STATIC=srsran",
+        "CMAKE_HOME_DIRECTORY:INTERNAL=/home/ubuntu/tb4/03/ACTION16_CORRECTIVE_BUILD_20261121T161333Z_694c33eb/source"
+      ]
+    },
+    {
+      "path": "/home/ubuntu/tb4/03/ACTION16_UE_RECOVERY_WORK/build/srsue/src/srsue",
+      "sha256": "0886c6ec2f776c24b351a98ef2855f5fec7cceaba3a1698afdd7cbe5c9363326",
+      "bytes": 15895832,
+      "cmake_cache_sha256": "e32b978b9f9ca5e72b9728f10f518e06b3044a3c746fa4b906553422bc3232a0",
+      "cmake_fields": [
+        "CMAKE_BUILD_TYPE:STRING=Release",
+        "CMAKE_PROJECT_NAME:STATIC=SRSRAN",
+        "CMAKE_HOME_DIRECTORY:INTERNAL=/home/ubuntu/tb4/03/ACTION16_UE_RECOVERY_WORK/source/srsRAN_4G"
+      ]
+    }
+  ],
+  "core_image": "sha256:644c0c2ba7fbb4a7d96660fae9e40995690ebf98fe241d9c841fae509840e12e",
+  "core_binaries": {
+    "amf": {
+      "bytes": 3943384,
+      "elf": true,
+      "path": "/open5gs/install/bin/open5gs-amfd",
+      "sha256": "ec9c49a16824811a9f9a54a1ceb87916606b0aa52535e99cd7c57030cbf7e6bc"
+    },
+    "ausf": {
+      "bytes": 612760,
+      "elf": true,
+      "path": "/open5gs/install/bin/open5gs-ausfd",
+      "sha256": "5914a33e845183d017dc9f96b3b3c135186493571a4b31112c1971b170d74bec"
+    },
+    "bsf": {
+      "bytes": 411040,
+      "elf": true,
+      "path": "/open5gs/install/bin/open5gs-bsfd",
+      "sha256": "262bdc6af1f7f19442717799d7352f743192f398f8190d849ccd510b6870bd2e"
+    },
+    "curl": {
+      "bytes": 260328,
+      "elf": true,
+      "path": "/usr/bin/curl",
+      "sha256": "0ca2b923679ab186f6512c7512e131a1c5c1b43d4cb5d55933998405b39e85bf"
+    },
+    "mongo": {
+      "bytes": 142022640,
+      "elf": true,
+      "path": "/usr/bin/mongod",
+      "sha256": "2edb5fe0c445f4cdf62fbbc224aa3ab8b642a354283336a6810b7ddbda42c202"
+    },
+    "mongo_shell": {
+      "bytes": 197969456,
+      "elf": true,
+      "path": "/usr/bin/mongosh",
+      "sha256": "afad24c52a7a2d29a2a87fa3cdc068d873fb1bbcb6b0990c6015d619ac42b360"
+    },
+    "nrf": {
+      "bytes": 588672,
+      "elf": true,
+      "path": "/open5gs/build/src/nrf/open5gs-nrfd",
+      "sha256": "7d1eafb43f6cb8d7b90d347389573a4c58327e76e2ab46036a060d434a9598e2"
+    },
+    "nssf": {
+      "bytes": 291976,
+      "elf": true,
+      "path": "/open5gs/install/bin/open5gs-nssfd",
+      "sha256": "681398988c0e0850d639a32099f71811502d20b87cba3da9a3f54c7dbf30abc7"
+    },
+    "pcf": {
+      "bytes": 1094816,
+      "elf": true,
+      "path": "/open5gs/install/bin/open5gs-pcfd",
+      "sha256": "a4522b4795da3139667908f51d17dc06554cc92ab2ba2eef7ef26db49c76fad0"
+    },
+    "smf": {
+      "bytes": 6130488,
+      "elf": true,
+      "path": "/open5gs/install/bin/open5gs-smfd",
+      "sha256": "f3c65904fab3a6d7fe40911c896086ebb043976da87186c9909b3c3e0564931a"
+    },
+    "udm": {
+      "bytes": 753824,
+      "elf": true,
+      "path": "/open5gs/install/bin/open5gs-udmd",
+      "sha256": "7f0b9147b4c734bbae147421bb937356af098c01550bc0f10bf80f7bab2953ee"
+    },
+    "udr": {
+      "bytes": 341264,
+      "elf": true,
+      "path": "/open5gs/install/bin/open5gs-udrd",
+      "sha256": "d583a13372cb900b0995fbaf7741d899934a9af84fc6f1cb720deb7d8c02c723"
+    },
+    "upf": {
+      "bytes": 720416,
+      "elf": true,
+      "path": "/open5gs/install/bin/open5gs-upfd",
+      "sha256": "80b0cddf8eb3c0bc065e9bcf2de9d6548ae67c5028c45d4747d42a6c6019a53d"
+    }
+  },
+  "mongo_id": "4fb4ad655229fbe1b65561ea95e9e83646623c185aaa86afe6300ce40459dc3e",
+  "core_config_hashes": {
+    "amf.yaml": "c25e60f1456ec418e03f8eb4b59e859eb45b9ca437955332fe31d4871e11105f",
+    "ausf.yaml": "833522116e071ee4ad20cad894f4a433cc09bb905bced7b89cf5785bf90418e1",
+    "bsf.yaml": "c2faa1b596df3d979828d9e4110f3767062fc39c6882d32cb9894f5717a1899e",
+    "nrf.yaml": "61df5f5096676cb204262a07451bd8b3db98d888245af242c14644071b2b5966",
+    "nssf.yaml": "ab1f9ba64fe741fd86b76a0850f778b701f28c694bf854af27b27225a2b8a9d2",
+    "pcf.yaml": "946fc1789b4d5b60b95b75ea35ec5a2e63f47a7e308f7a0d201037d5da34cd21",
+    "smf.yaml": "3bcfa42883d54290813487fb584a9c9bdac1359db2cfb459c8f8e06131454b23",
+    "udm.yaml": "1b123975955d71a8c94ddeaf3c8cb9bfbb7a1ff34d9cddc685bdbc60856f0f05",
+    "udr.yaml": "b814a46c5c5c2203e5c6472292210a80d5690115758ae375a7c2ce2ed4cc74bd",
+    "upf.yaml": "bd308afc7e92ebeede2292326c009d91f99aff24ae6350a84fc4a01535f6c471"
+  },
+  "gnb_config_sha256": "d7673a51ad2870c38037e4093081692d1db2c0889375b5ab2d71d06442ea7699",
+  "ue_config_sha256": "25d4b2cd074395d6641e8b8e5388b0e5e93c00ccca4934e95a2aa7c3fd41cde1",
+  "backend_sha256": "623bc657fb14dc4cb1f4f3b6d8e7058ffb119ebaffe123a32ffd2237e8dcf705",
+  "raw_hashes_reported": {
+    "input.sc16": "2888ca8c1bfce4377579748ca6767274a24b8da03052d7ca4c71c6ec97cd0ec0",
+    "readback.sc16": "2888ca8c1bfce4377579748ca6767274a24b8da03052d7ca4c71c6ec97cd0ec0"
+  },
+  "historical_archive_pins": {
+    "ACTION18_CQ3_3_HYBRID_ACTIVE_V11_20261125T115500Z_830b95ab_EVIDENCE.tar.gz": "dd2dff041e60fb6e3c94896a6f123a2fd7a0e0ec55812b61c4cb4df0ee75d57e",
+    "TB4_M2S2B_FINAL_LIVE_V1_20261126T191307Z_84868463_EVIDENCE.tar.gz": "6f41d1f7ca411d2955c879b9902fc4acd60d54acd1f30529424f2f32b96bf9cf",
+    "TB4_M2S2B_FINAL_PREP_20261126T184630Z_e49d9a0c_EVIDENCE.tar.gz": "7a9442b330b631ba6fe93723aa964ae780a6ffaaee868dd3e7492be7b3c58939",
+    "TB4_M2S2B_INTEGRATION_READY_V11_20261126T182716Z_feb3b919_EVIDENCE.tar.gz": "1217f151d82d5c851d89ac7a86bfea5d03a873f866fdd9d33be4262562c3c857",
+    "TB4_M2S2B_PREFLIGHT_20261126T160526Z_906910c7_EVIDENCE.tar.gz": "ad23d3b4c4444a71466e67e33c2e3c2de295c56e42f465ebaca756d06829873d",
+    "TB4_M2S2H_20261126T153134Z_ca36571e_EVIDENCE.tar.gz": "4cb488d265f5e2807abce512754f30738f0024d2fbfdf3d3218fbc47dc118764"
+  },
+  "radio_antecedent_archive_pins": {
+    "H": "4cb488d265f5e2807abce512754f30738f0024d2fbfdf3d3218fbc47dc118764",
+    "A16": "2323b7cdc487aae2956d12cbcdedf8d0bf743fb21779128704d8427567a67bd6",
+    "CQ33": "dd2dff041e60fb6e3c94896a6f123a2fd7a0e0ec55812b61c4cb4df0ee75d57e"
+  },
+  "contract": {
+    "release": "FINAL_CORRECTIVE_v1",
+    "phy_rate_samples_s": 11520000,
+    "target_samples_s_per_direction": 1152000,
+    "requested_slowdown": 10,
+    "candidate_wall_deadline_s": 180,
+    "backend_deadline_s": 190,
+    "cycle_cap": 40000,
+    "candidate_request_deadline_ms": 2000,
+    "candidate_max_fc32_bytes": 1048568,
+    "max_padded_binary_evidence_bytes": 3686400000,
+    "live_disk_min_bytes": 12884901888,
+    "native_up": [
+      "tcp://10.254.50.2:2000",
+      "tcp://10.254.50.3:2001"
+    ],
+    "native_down": [
+      "tcp://10.254.50.1:2100",
+      "tcp://10.254.50.1:2101"
+    ],
+    "native_timer_compatibility": "EXPERIMENTAL_NOT_PROVEN",
+    "native_message_bound": "FAIL_CLOSED_AT_131071_COMPLEX",
+    "native_live_admission": "EXPLICIT_AUTHOR_DECISION_AFTER_PHASE_A",
+    "ue_start_requests": 0,
+    "x310_accesses": 0,
+    "active_phase_present": true,
+    "ue_attempt_number": 5,
+    "automatic_retries": 0,
+    "prior_attempts_used": 4,
+    "exception_requires_explicit_author_approval": true,
+    "prior_ledgers_preserved": true,
+    "udp_cli_selftest_required": true,
+    "production_receiver_bind_probe_before_ue": true,
+    "prior_empty_network_cleanup_phase_a_only": true,
+    "final_clock_independent_of_udp": true,
+    "stop_policy": "UE_SIGNAL_BEFORE_BRIDGE_DRAIN; STRICT_GRACEFUL_RESULT; VERIFIED_ABSENCE_FOR_CLEANUP"
+  },
+  "clock_policy": {
+    "policy": "LOCAL_MONOTONIC",
+    "author_approved": true,
+    "date": "2026-11-26",
+    "NTP_REQUIRED": false,
+    "UTC_REQUIRED": true,
+    "COMMON_BOOT_ID_REQUIRED": true,
+    "TIME_NAMESPACE_OFFSETS_CHECK": "REQUIRED",
+    "CLOCK_CONTINUITY_CHECK": "REQUIRED",
+    "SYSTEM_CLOCK_MODIFICATION": "FORBIDDEN",
+    "shared_active_ledger": ".M2S2B_INTEGRATION_READY_v1_active_once.json",
+    "scope": "single VM, Core and gNB only, no UE, no X310",
+    "limitations": [
+      "no absolute clock calibration",
+      "no proof of native PHY or protocol timer compatibility",
+      "no cross-host one-way latency validation"
+    ]
+  }
+}

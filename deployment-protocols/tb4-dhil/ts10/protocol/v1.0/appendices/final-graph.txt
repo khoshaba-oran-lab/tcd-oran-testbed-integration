@@ -1,0 +1,28 @@
+device=X310
+address=192.168.50.21
+serial=3253FC4
+uhd=4.6.0.0+ds1-5.1ubuntu0.24.04.1
+static 0/SEP#0:0 -> 0/DUC#0:0
+static 0/DUC#0:0 -> 0/Radio#0:0
+static 0/Radio#0:0 -> 0/DDC#0:0
+static 0/DDC#0:0 -> 0/SEP#0:0
+static 0/Radio#0:1 -> 0/DDC#0:1
+static 0/DDC#0:1 -> 0/SEP#1:0
+static 0/SEP#2:0 -> 0/DUC#1:0
+static 0/DUC#1:0 -> 0/Radio#1:0
+static 0/Radio#1:0 -> 0/DDC#1:0
+static 0/DDC#1:0 -> 0/SEP#2:0
+static 0/Radio#1:1 -> 0/DDC#1:1
+static 0/DDC#1:1 -> 0/SEP#3:0
+static 0/SEP#4:0 -> 0/Replay#0:0
+static 0/Replay#0:0 -> 0/SEP#4:0
+static 0/SEP#5:0 -> 0/Replay#0:1
+static 0/Replay#0:1 -> 0/SEP#5:0
+word=8
+mem=1073741824
+initial 0 0 0 0
+initial 1 0 0 0
+active TxStreamer#0:0 -> 0/Replay#0:0
+active 0/Replay#0:0 -> RxStreamer#0:0
+active TxStreamer#1:0 -> 0/Replay#0:1
+active 0/Replay#0:1 -> RxStreamer#1:0

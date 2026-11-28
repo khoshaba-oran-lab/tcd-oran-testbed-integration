@@ -1,0 +1,18 @@
+\begin{longtable}{@{}p{.15\textwidth}p{.37\textwidth}p{.41\textwidth}@{}}\toprule
+ID / Nov. UTC & Original report status & Meaning\\\midrule\endhead
+E01 / 26 \newline 13:32:36 & \p{PASS} & 200 unique sequential blocks; digital Replay only.\\
+E02 / 26 \newline 13:43:36 & \p{PARTIAL} & Feasibility partial; no native admission.\\
+E03 / 26 \newline 13:54:54 & \p{PASS} & Bidirectional hardware qualification; 410 responses, 444 cycles.\\
+E04 / 26 \newline 14:41:09 & \p{NO_GO} & Mock qualification failed (564 of 566 responses).\\
+E05 / 26 \newline 15:04:24 & \p{PASS_PREPARATION_ONLY} & Corrected mock; 566 responses, 714 cycles; preparation only.\\
+E14 / 26 \newline 15:31:34 & \p{PASS_HARDWARE_ONLY_NATIVE_NOT_PROVEN} & Sustained synthetic hardware; 6006 responses, 7528 cycles.\\
+E13 / 26 \newline 16:05:26 & \p{PARTIAL_NATIVE_ADMISSION_UNPROVEN} & Native timer, Core and launch contracts not yet proven.\\
+E11 / 26 \newline 18:17:09 & \p{PRECHECK_NO_GO} & TUN/SCTP capability precheck failed; no live admission.\\
+E12 / 26 \newline 18:27:16 & \p{PASS_CORE_GNB_ONLY_NATIVE_NOT_PROVEN} & Core/gNB-only readiness; no UE or X310.\\
+E10 / 26 \newline 18:46:30 & \p{PASS_PREPARATION_ONLY_NATIVE_ADMISSION_UNPROVEN} & Offline build and preparation; native admission unproven.\\
+E08 / 26 \newline 19:03:33 & \p{READY_FOR_AUTHOR_BOUNDED_TRIAL_DECISION} & Gate ready for separate fourth-attempt decision.\\
+E09 / 26 \newline 19:13:07 & \p{PARTIAL_FINAL_LIVE} & Registration/PDU demonstrated; UDP receiver not ready; strict stop unproven.\\
+E06 / 26 \newline 19:48:24 & \p{READY_FOR_AUTHOR_BOUNDED_TRIAL_DECISION} & Corrective gate; 21 tests and loopback; separate fifth-attempt decision.\\
+E07 / 26 \newline 19:59:38 & \p{PARTIAL_FINAL_LIVE} & 100/100 UDP and N3; strict stop unproven; series closed.\\
+E15 / 27 \newline 10:36:42 & \p{AUDIT_COLLECTION_COMPLETE_WITH_LIMITATIONS} & Retrospective source/log collection; no experiment.\\
+\bottomrule\end{longtable}

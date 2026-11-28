@@ -1,0 +1,29 @@
+{
+  "FINAL CORRECTIVE": {
+    "reply_span_s": 30.26500071,
+    "replies": 5558,
+    "cycles": 5790,
+    "samples": 66286392,
+    "padded_sc16_bytes": 266803200,
+    "max_skew_samples": 40170,
+    "final_skew_samples": 288
+  },
+  "FINAL LIVE": {
+    "reply_span_s": 11.297052489,
+    "replies": 2072,
+    "cycles": 2153,
+    "samples": 24365112,
+    "padded_sc16_bytes": 99210240,
+    "max_skew_samples": 40170,
+    "final_skew_samples": -11232
+  },
+  "M2-S2-H": {
+    "reply_span_s": 34.664911509,
+    "replies": 6006,
+    "cycles": 7528,
+    "samples": 69382158,
+    "padded_sc16_bytes": 346890240,
+    "max_skew_samples": 177151,
+    "final_skew_samples": 0
+  }
+}

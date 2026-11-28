@@ -1,0 +1,19 @@
+\subsection{Qualification matrix}
+\begin{longtable}{@{}p{.25\textwidth}p{.34\textwidth}p{.34\textwidth}@{}}\toprule
+Claim & Status & Evidence / boundary\\\midrule\endhead
+Digital X310 path & \p{PASS_BOUNDED} & E01 E03 E14 E07; Exactly four active Replay edges; no RF\\
+Native control plane & \p{PASS_BOUNDED} & E07 E09 E12; NG Setup, RRC, registration, PDU\\
+Native UL UDP/GTP-U & \p{PASS_100_OF_100} & E07; One bounded session; no DL user-plane qualification\\
+Clock & \p{PASS_LOCAL_MONOTONIC} & E07; Single VM; not NTP calibration\\
+Native SC16 equality & \p{REPORTED_MATCH} & E07; Raw native streams private; ledger and hashes retained\\
+Replay quiescence & \p{PASS_OBSERVED} & E07; Five probes per port\\
+Process termination / network cleanup & \p{PASS_OBSERVED} & E07; Includes watchdog exit and anchors exit 137\\
+Watchdog cause & \p{STRONGLY_CORROBORATED} & E15 E07 E09; No direct signal-sender trace\\
+Graceful srsUE stop & \p{NOT_QUALIFIED} & E07 E09; Exit -9 in both\\
+Original strict series & \p{CLOSED_PARTIAL} & E07; Original PARTIAL\_FINAL\_LIVE unchanged\\
+Functional deployment & \p{CLOSED_PASS_BOUNDED_UL} & E07; Retrospective narrow scope\\
+Operational shutdown & \p{PASS_WITH_LIMITATIONS} & E07 E15; Not original SAFE\_STOP PASS\\
+PRB / RLC / PI / MPC / MIMO & \p{NOT_QUALIFIED} & S07 E07; No PRB changes; new programme required\\
+RF and real-time & \p{OUT_OF_SCOPE} & E07; No active radio path; TS10 target\\
+New active attempts & \p{CLOSED_NO_AUTO_RETRY} & E07; Five consumed; no sixth\\
+\bottomrule\end{longtable}

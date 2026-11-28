@@ -1,0 +1,94 @@
+{
+  "addresses": [
+    {
+      "addr_info": [
+        {
+          "family": "inet",
+          "label": "lo",
+          "local": "127.0.0.1",
+          "preferred_life_time": 4294967295,
+          "prefixlen": 8,
+          "scope": "host",
+          "valid_life_time": 4294967295
+        }
+      ],
+      "flags": [
+        "LOOPBACK",
+        "UP",
+        "LOWER_UP"
+      ],
+      "group": "default",
+      "ifindex": 1,
+      "ifname": "lo",
+      "mtu": 65536,
+      "operstate": "UNKNOWN",
+      "qdisc": "noqueue",
+      "txqlen": 1000
+    },
+    {
+      "addr_info": [
+        {
+          "broadcast": "10.254.50.7",
+          "family": "inet",
+          "label": "eth0",
+          "local": "10.254.50.3",
+          "preferred_life_time": 4294967295,
+          "prefixlen": 29,
+          "scope": "global",
+          "valid_life_time": 4294967295
+        }
+      ],
+      "flags": [
+        "BROADCAST",
+        "MULTICAST",
+        "UP",
+        "LOWER_UP"
+      ],
+      "group": "default",
+      "ifindex": 2,
+      "ifname": "eth0",
+      "link_index": 30,
+      "link_netnsid": 0,
+      "mtu": 1500,
+      "operstate": "UP",
+      "qdisc": "noqueue"
+    },
+    {
+      "addr_info": [
+        {
+          "family": "inet",
+          "label": "tun_srsue",
+          "local": "10.254.49.2",
+          "preferred_life_time": 4294967295,
+          "prefixlen": 24,
+          "scope": "global",
+          "valid_life_time": 4294967295
+        }
+      ],
+      "flags": [
+        "POINTOPOINT",
+        "MULTICAST",
+        "NOARP",
+        "UP",
+        "LOWER_UP"
+      ],
+      "group": "default",
+      "ifindex": 4,
+      "ifname": "tun_srsue",
+      "mtu": 1500,
+      "operstate": "UNKNOWN",
+      "qdisc": "fq_codel",
+      "txqlen": 500
+    }
+  ],
+  "routes": [
+    {
+      "cache": [],
+      "dev": "tun_srsue",
+      "dst": "10.254.49.1",
+      "flags": [],
+      "from": "10.254.49.2",
+      "uid": 0
+    }
+  ]
+}

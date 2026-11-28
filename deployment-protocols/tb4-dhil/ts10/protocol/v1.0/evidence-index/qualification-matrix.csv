@@ -1,0 +1,16 @@
+claim,status,evidence,boundary
+Digital X310 path,PASS_BOUNDED,E01 E03 E14 E07,Exactly four active Replay edges; no RF
+Native control plane,PASS_BOUNDED,E07 E09 E12,"NG Setup, RRC, registration, PDU"
+Native UL UDP/GTP-U,PASS_100_OF_100,E07,One bounded session; no DL user-plane qualification
+Clock,PASS_LOCAL_MONOTONIC,E07,Single VM; not NTP calibration
+Native SC16 equality,REPORTED_MATCH,E07,Raw native streams private; ledger and hashes retained
+Replay quiescence,PASS_OBSERVED,E07,Five probes per port
+Process termination / network cleanup,PASS_OBSERVED,E07,Includes watchdog exit and anchors exit 137
+Watchdog cause,STRONGLY_CORROBORATED,E15 E07 E09,No direct signal-sender trace
+Graceful srsUE stop,NOT_QUALIFIED,E07 E09,Exit -9 in both
+Original strict series,CLOSED_PARTIAL,E07,Original PARTIAL_FINAL_LIVE unchanged
+Functional deployment,CLOSED_PASS_BOUNDED_UL,E07,Retrospective narrow scope
+Operational shutdown,PASS_WITH_LIMITATIONS,E07 E15,Not original SAFE_STOP PASS
+PRB/RLC/PI/MPC/MIMO,NOT_QUALIFIED,S07 E07,No PRB changes; new programme required
+RF and real-time,OUT_OF_SCOPE,E07,No active radio path; TS10 target
+New active attempts,CLOSED_NO_AUTO_RETRY,E07,Five consumed; no sixth

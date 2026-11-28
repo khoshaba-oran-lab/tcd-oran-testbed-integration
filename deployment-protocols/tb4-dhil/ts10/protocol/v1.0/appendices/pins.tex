@@ -1,0 +1,38 @@
+\begin{longtable}{@{}p{.30\textwidth}p{.65\textwidth}@{}}\toprule
+Artifact & SHA256 / identity\\\midrule\endhead
+Final evidence archive & \p{f77890b6210252101fef9b390780db2266310c02b3656d50ff12b2d7ccdee886}\\
+Final report & \p{5612b4f77f5c07621081f0063923bd55a85cb2214a279ae4b027f777d6ede4a8}\\
+Corrective ZIP & \p{ec5ca050cce3c2b5a979fba4d4c4be5093196697a0a7505b974c9ac415f56c8d}\\
+Corrective release manifest & \p{b565d15d8926cb91cf7dedbded7a25534189a49e2d1f8263dc66ed84e76053a8}\\
+Native gNB & \p{264bf69506bd89cb79afd19b2b19d7d81ce1ec93e897f090d2e62039df445085}\\
+Native srsUE & \p{0886c6ec2f776c24b351a98ef2855f5fec7cceaba3a1698afdd7cbe5c9363326}\\
+Replay backend & \p{623bc657fb14dc4cb1f4f3b6d8e7058ffb119ebaffe123a32ffd2237e8dcf705}\\
+Core image & \p{sha256:644c0c2ba7fbb4a7d96660fae9e40995690ebf98fe241d9c841fae509840e12e}\\
+Mongo image identity & \p{4fb4ad655229fbe1b65561ea95e9e83646623c185aaa86afe6300ce40459dc3e}\\
+Final gNB config & \p{d7673a51ad2870c38037e4093081692d1db2c0889375b5ab2d71d06442ea7699}\\
+Final UE config & \p{25d4b2cd074395d6641e8b8e5388b0e5e93c00ccca4934e95a2aa7c3fd41cde1}\\
+Native SC16 input/readback (reported) & \p{2888ca8c1bfce4377579748ca6767274a24b8da03052d7ca4c71c6ec97cd0ec0}\\
+\bottomrule\end{longtable}
+\subsection{Core configuration hashes}
+\begin{longtable}{@{}p{.23\textwidth}p{.72\textwidth}@{}}\toprule
+File & SHA256\\\midrule\endhead
+\p{amf.yaml} & \p{c25e60f1456ec418e03f8eb4b59e859eb45b9ca437955332fe31d4871e11105f}\\
+\p{ausf.yaml} & \p{833522116e071ee4ad20cad894f4a433cc09bb905bced7b89cf5785bf90418e1}\\
+\p{bsf.yaml} & \p{c2faa1b596df3d979828d9e4110f3767062fc39c6882d32cb9894f5717a1899e}\\
+\p{nrf.yaml} & \p{61df5f5096676cb204262a07451bd8b3db98d888245af242c14644071b2b5966}\\
+\p{nssf.yaml} & \p{ab1f9ba64fe741fd86b76a0850f778b701f28c694bf854af27b27225a2b8a9d2}\\
+\p{pcf.yaml} & \p{946fc1789b4d5b60b95b75ea35ec5a2e63f47a7e308f7a0d201037d5da34cd21}\\
+\p{smf.yaml} & \p{3bcfa42883d54290813487fb584a9c9bdac1359db2cfb459c8f8e06131454b23}\\
+\p{udm.yaml} & \p{1b123975955d71a8c94ddeaf3c8cb9bfbb7a1ff34d9cddc685bdbc60856f0f05}\\
+\p{udr.yaml} & \p{b814a46c5c5c2203e5c6472292210a80d5690115758ae375a7c2ce2ed4cc74bd}\\
+\p{upf.yaml} & \p{bd308afc7e92ebeede2292326c009d91f99aff24ae6350a84fc4a01535f6c471}\\
+\bottomrule\end{longtable}
+\subsection{Selected original source locations}
+\begin{longtable}{@{}p{.19\textwidth}p{.76\textwidth}@{}}\toprule
+Identity & Historical path\\\midrule\endhead
+gNB & \p{/home/ubuntu/tb4/03/ACTION16_CORRECTIVE_BUILD_20261121T161333Z_694c33eb/build/apps/gnb/gnb}\\
+srsUE & \p{/home/ubuntu/tb4/03/ACTION16_UE_RECOVERY_WORK/build/srsue/src/srsue}\\
+\bottomrule\end{longtable}
+\subsection{Original graph and stop probes}
+\lstinputlisting{appendices/final-graph.txt}
+\lstinputlisting{appendices/final-quiescence.tsv}

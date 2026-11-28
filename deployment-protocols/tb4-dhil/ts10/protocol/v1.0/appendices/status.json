@@ -1,0 +1,16 @@
+{
+  "mode": "hardware",
+  "error": null,
+  "backend_rc": 0,
+  "messages": [
+    2679,
+    2879
+  ],
+  "cycles": 5790,
+  "pending_at_exit": [
+    null,
+    null
+  ],
+  "max_resident_messages_per_direction": 1,
+  "max_replay_calls_inflight": 1
+}
